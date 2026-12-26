@@ -19,6 +19,7 @@ buildtime_bindgen = ["dep:bindgen", "dep:pkg-config"]
 link_drm = []
 dynamic_loading = ["dep:libloading"]
 convert_amdgpu_ids = []
+ioctl = ["dep:nix"]
 
 [lib]
 # name = "libdrm_amdgpu_sys"
@@ -28,6 +29,7 @@ doctest = false
 [dependencies]
 libc = { version = "0.2", default-features = false }
 libloading = { version = "0.8", optional = true }
+nix = { version = "0.32.0", default-features = false, features = [ "ioctl" ], optional = true }
 
 [build-dependencies]
 bindgen = { version = "0.72", optional = true }
@@ -56,3 +58,7 @@ required-features = []
 [[example]]
 name = "pp_table"
 required-features = []
+
+[[example]]
+name = "ioctl"
+required-features = [ "ioctl" ]

@@ -64,6 +64,11 @@ pub use ras_features::*;
 mod dpm;
 pub use dpm::*;
 
+#[cfg(feature = "ioctl")]
+mod ioctl;
+#[cfg(feature = "ioctl")]
+pub use ioctl::*;
+
 pub(crate) fn parse_hwmon<T: std::str::FromStr, P: Into<std::path::PathBuf>>(path: P) -> Option<T> {
     std::fs::read_to_string(path.into()).ok()
         .and_then(|file| file.trim_end().parse::<T>().ok())
