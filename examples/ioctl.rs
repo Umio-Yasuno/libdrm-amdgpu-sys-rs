@@ -1,9 +1,11 @@
 use libdrm_amdgpu_sys::*;
 use std::fs::File;
+use std::os::fd::AsFd;
 
 fn info(pci_bus: &PCI::BUS_INFO) {
     let Ok(device_path) = pci_bus.get_drm_render_path() else { return };
     let f = File::open(device_path).unwrap();
+    let f = f.as_fd();
 
     if let Ok(ext_info) = unsafe { AMDGPU::ioctl_device_info(&f) } {
         use AMDGPU::GPU_INFO;
@@ -169,6 +171,35 @@ fn info(pci_bus: &PCI::BUS_INFO) {
         println!("ver: [{}]", vbios.ver);
         println!("date: [{}]", vbios.date);
         println!("size: [{}]", vbios.size);
+    }
+
+    {
+        use AMDGPU::SENSOR_INFO::*;
+
+        let sensors = [
+            SENSOR_TYPE::GFX_SCLK,
+            SENSOR_TYPE::GFX_MCLK,
+            SENSOR_TYPE::GPU_TEMP,
+            SENSOR_TYPE::GPU_LOAD,
+            SENSOR_TYPE::GPU_AVG_POWER,
+            SENSOR_TYPE::GPU_INPUT_POWER,
+            SENSOR_TYPE::VDDNB,
+            SENSOR_TYPE::VDDGFX,
+            SENSOR_TYPE::STABLE_PSTATE_GFX_SCLK,
+            SENSOR_TYPE::STABLE_PSTATE_GFX_MCLK,
+            SENSOR_TYPE::PEAK_PSTATE_GFX_SCLK,
+            SENSOR_TYPE::PEAK_PSTATE_GFX_MCLK,
+        ];
+
+        println!("\nSensors:");
+
+        for s in &sensors {
+            match unsafe { AMDGPU::ioctl_sensor_info(&f, *s) } { Ok(val) => {
+                println!("{s:?}: {val}");
+            } _ => {
+                println!("{s:?}: not supported");
+            }}
+        }
     }
 
     println!();

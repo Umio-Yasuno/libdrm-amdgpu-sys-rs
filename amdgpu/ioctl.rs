@@ -29,8 +29,9 @@ use bindings::{
     AMDGPU_INFO_VBIOS_SIZE,
     AMDGPU_INFO_HW_IP_COUNT,
     AMDGPU_INFO_HW_IP_INFO,
+    AMDGPU_INFO_SENSOR,
 };
-use crate::AMDGPU::{RasEnabledFeatures, VBIOS::VbiosInfo, HW_IP::{HwIpInfo, HW_IP_TYPE}};
+use crate::AMDGPU::{RasEnabledFeatures, VBIOS::VbiosInfo, HW_IP::{HwIpInfo, HW_IP_TYPE}, SENSOR_INFO::SENSOR_TYPE};
 
 use std::os::fd::{AsFd, AsRawFd};
 
@@ -68,6 +69,10 @@ unsafe fn ioctl<T>(fd: impl AsFd, info_id: u32) -> Result<T, Errno> {
     r.map(|_| info)
 }
 
+/// # Safety
+///
+/// `fd` must be a file descriptor that has opened a valid AMDGPU device,
+/// and `dword_offset` must be a value permitted by the AMDGPU driver.
 pub unsafe fn ioctl_read_mm_reg(
     fd: impl AsFd,
     dword_offset: u32,
@@ -109,6 +114,10 @@ pub unsafe fn ioctl_read_mm_reg(
     r.map(|_| reg)
 }
 
+/// # Safety
+///
+/// `fd` must be a file descriptor that has opened a valid AMDGPU device,
+/// and `dword_offset` must be a value permitted by the AMDGPU driver.
 pub unsafe fn ioctl_read_mm_reg_vec(
     fd: impl AsFd,
     dword_offset: u32,
@@ -148,60 +157,99 @@ pub unsafe fn ioctl_read_mm_reg_vec(
     r.map(|_| vec_reg)
 }
 
+/// # Safety
+///
+/// `fd` must be a file descriptor that has opened a valid AMDGPU device,
 pub unsafe fn ioctl_device_info(fd: impl AsFd) -> Result<drm_amdgpu_info_device, Errno> {
     unsafe { ioctl(fd, AMDGPU_INFO_DEV_INFO) }
 }
 
+/// # Safety
+///
+/// `fd` must be a file descriptor that has opened a valid AMDGPU device,
 /// Note: `usable_heap_size` equal `real_size - pin_size - reserved_size`, is not fixed.
 pub unsafe fn ioctl_vram_gtt_info(fd: impl AsFd) -> Result<drm_amdgpu_info_vram_gtt, Errno> {
     unsafe { ioctl(fd, AMDGPU_INFO_VRAM_GTT) }
 }
 
+/// # Safety
+///
+/// `fd` must be a file descriptor that has opened a valid AMDGPU device,
 pub unsafe fn ioctl_memory_info(fd: impl AsFd) -> Result<drm_amdgpu_memory_info, Errno> {
     unsafe { ioctl(fd, AMDGPU_INFO_MEMORY) }
 }
 
+/// # Safety
+///
+/// `fd` must be a file descriptor that has opened a valid AMDGPU device,
 pub unsafe fn ioctl_vram_usage_info(fd: impl AsFd) -> Result<u64, Errno> {
     unsafe { ioctl(fd, AMDGPU_INFO_VRAM_USAGE) }
 }
 
+/// # Safety
+///
+/// `fd` must be a file descriptor that has opened a valid AMDGPU device,
 pub unsafe fn ioctl_vis_vram_usage_info(fd: impl AsFd) -> Result<u64, Errno> {
     unsafe { ioctl(fd, AMDGPU_INFO_VIS_VRAM_USAGE) }
 }
 
+/// # Safety
+///
+/// `fd` must be a file descriptor that has opened a valid AMDGPU device,
 pub unsafe fn ioctl_gtt_usage_info(fd: impl AsFd) -> Result<u64, Errno> {
     unsafe { ioctl(fd, AMDGPU_INFO_GTT_USAGE) }
 }
 
+/// # Safety
+///
+/// `fd` must be a file descriptor that has opened a valid AMDGPU device,
 pub unsafe fn ioctl_gds_info(fd: impl AsFd) -> Result<drm_amdgpu_info_gds, Errno> {
     unsafe { ioctl(fd, AMDGPU_INFO_GDS_CONFIG) }
 }
 
+/// # Safety
+///
+/// `fd` must be a file descriptor that has opened a valid AMDGPU device,
 /// AMDGPU driver returns invalid [drm_amdgpu_info_vce_clock_table].
 /// ref: <https://gitlab.freedesktop.org/drm/amd/-/issues/2391>
 pub unsafe fn ioctl_vce_clock_info(fd: impl AsFd) -> Result<drm_amdgpu_info_vce_clock_table, Errno> {
     unsafe { ioctl(fd, AMDGPU_INFO_VCE_CLOCK_TABLE) }
 }
 
+/// # Safety
+///
+/// `fd` must be a file descriptor that has opened a valid AMDGPU device,
 /// Number of VRAM page faults on CPU access
 pub unsafe fn ioctl_num_vram_cpu_page_faults(fd: impl AsFd) -> Result<u64, Errno> {
     unsafe { ioctl(fd, AMDGPU_INFO_NUM_VRAM_CPU_PAGE_FAULTS) }
 }
 
+/// # Safety
+///
+/// `fd` must be a file descriptor that has opened a valid AMDGPU device,
 /// Number of bytes moved for TTM migration
 pub unsafe fn ioctl_num_bytes_moved(fd: impl AsFd) -> Result<u64, Errno> {
     unsafe { ioctl(fd, AMDGPU_INFO_NUM_BYTES_MOVED) }
 }
 
+/// # Safety
+///
+/// `fd` must be a file descriptor that has opened a valid AMDGPU device,
 /// Number of TTM buffer evictions
 pub unsafe fn ioctl_num_evictions(fd: impl AsFd) -> Result<u64, Errno> {
     unsafe { ioctl(fd, AMDGPU_INFO_NUM_EVICTIONS) }
 }
 
+/// # Safety
+///
+/// `fd` must be a file descriptor that has opened a valid AMDGPU device,
 pub unsafe fn ioctl_vram_lost_counter(fd: impl AsFd) -> Result<u32, Errno> {
     unsafe { ioctl(fd, AMDGPU_INFO_VRAM_LOST_COUNTER) }
 }
 
+/// # Safety
+///
+/// `fd` must be a file descriptor that has opened a valid AMDGPU device,
 pub unsafe fn ioctl_ras_enabled_features(fd: impl AsFd) -> Result<RasEnabledFeatures, Errno> {
     let v = unsafe { ioctl(fd, AMDGPU_INFO_RAS_ENABLED_FEATURES)? };
 
@@ -248,6 +296,9 @@ unsafe fn ioctl_vbios_size(fd: impl AsFd) -> Result<u32, Errno> {
     unsafe { ioctl_vbios(fd, AMDGPU_INFO_VBIOS_SIZE) }
 }
 
+/// # Safety
+///
+/// `fd` must be a file descriptor that has opened a valid AMDGPU device,
 pub unsafe fn ioctl_vbios_info(fd: impl AsFd) -> Result<VbiosInfo, Errno> {
     let vbios = unsafe { ioctl_amdgpu_info_vbios(&fd)? };
     let size = unsafe { ioctl_vbios_size(&fd)? };
@@ -269,6 +320,9 @@ pub unsafe fn ioctl_vbios_info(fd: impl AsFd) -> Result<VbiosInfo, Errno> {
     Ok(VbiosInfo { name, pn, ver, date, size })
 }
 
+/// # Safety
+///
+/// `fd` must be a file descriptor that has opened a valid AMDGPU device,
 /// Note: `ip_instance` must be less than `AMDGPU_HW_IP_INSTANCE_MAX_COUNT` (`0` recommended)
 pub unsafe fn ioctl_hw_ip_count(
     fd: impl AsFd,
@@ -304,7 +358,9 @@ pub unsafe fn ioctl_hw_ip_count(
     r.map(|_| hw_ip_count)
 }
 
-/// Note: `ip_instance` must be less than `AMDGPU_HW_IP_INSTANCE_MAX_COUNT` (`0` recommended)
+/// # Safety
+///
+/// `fd` must be a file descriptor that has opened a valid AMDGPU device,
 pub unsafe fn ioctl_amdgpu_info_hw_ip(
     fd: impl AsFd,
     type_: HW_IP_TYPE,
@@ -341,6 +397,9 @@ pub unsafe fn ioctl_amdgpu_info_hw_ip(
     r.map(|_| hw_ip_info)
 }
 
+/// # Safety
+///
+/// `fd` must be a file descriptor that has opened a valid AMDGPU device,
 pub unsafe fn ioctl_hw_ip_info(fd: impl AsFd, ip_type: HW_IP_TYPE) -> Result<HwIpInfo, Errno> {
     let info = unsafe { ioctl_amdgpu_info_hw_ip(&fd, ip_type, 0)? };
     let count = unsafe { ioctl_hw_ip_count(&fd, ip_type)? };
@@ -350,4 +409,38 @@ pub unsafe fn ioctl_hw_ip_info(fd: impl AsFd, ip_type: HW_IP_TYPE) -> Result<HwI
         info,
         count,
     })
+}
+
+/// # Safety
+///
+/// `fd` must be a file descriptor that has opened a valid AMDGPU device,
+pub unsafe fn ioctl_sensor_info(fd: impl AsFd, sensor_type: SENSOR_TYPE) -> Result<u32, Errno> {
+    let fd = fd.as_fd();
+    let raw_fd = fd.as_raw_fd();
+
+    let mut arg: MaybeUninit<drm_amdgpu_info> = MaybeUninit::zeroed();
+    let mut sensor_info: MaybeUninit<u32> = MaybeUninit::zeroed();
+
+    ioctl_readwrite!(
+        amdgpu_get_sensor_info,
+        DRM_IOCTL_BASE,
+        DRM_COMMAND_BASE + DRM_AMDGPU_INFO,
+        drm_amdgpu_info
+    );
+
+    let arg_ptr = arg.as_mut_ptr();
+
+    unsafe {
+        ptr::addr_of_mut!((*arg_ptr).query).write(AMDGPU_INFO_SENSOR);
+        ptr::addr_of_mut!((*arg_ptr).return_size).write(size_of::<drm_amdgpu_info_hw_ip>() as u32);
+        ptr::addr_of_mut!((*arg_ptr).return_pointer).write(sensor_info.as_mut_ptr() as u64);
+        ptr::addr_of_mut!((*arg_ptr).__bindgen_anon_1.sensor_info.type_).write(sensor_type as u32);
+    }
+
+    let r = unsafe { amdgpu_get_sensor_info(raw_fd, arg_ptr) };
+
+    let _ = unsafe { arg.assume_init() };
+    let sensor_info = unsafe { sensor_info.assume_init() };
+
+    r.map(|_| sensor_info)
 }
