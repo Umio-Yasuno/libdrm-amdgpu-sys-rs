@@ -7,8 +7,6 @@ use bindings::{
     drm_amdgpu_info_vram_gtt,
     drm_amdgpu_memory_info,
     drm_amdgpu_info_vce_clock_table,
-    drm_amdgpu_info_hw_ip,
-    drm_amdgpu_info_video_caps,
 };
 use bindings::{
     AMDGPU_INFO_NUM_BYTES_MOVED,
@@ -32,8 +30,10 @@ use bindings::{
     AMDGPU_INFO_HW_IP_INFO,
     AMDGPU_INFO_SENSOR,
     AMDGPU_INFO_VIDEO_CAPS,
+    AMDGPU_INFO_FW_VERSION,
 };
 use crate::AMDGPU::{self, RasEnabledFeatures};
+use AMDGPU::FW_VERSION::{FwVer, FW_TYPE};
 use AMDGPU::HW_IP::{HwIpInfo, HW_IP_TYPE};
 use AMDGPU::SENSOR_INFO::SENSOR_TYPE;
 use AMDGPU::VBIOS::VbiosInfo;
@@ -371,7 +371,9 @@ pub unsafe fn ioctl_amdgpu_info_hw_ip(
     fd: impl AsFd,
     type_: HW_IP_TYPE,
     ip_instance: u32,
-) -> Result<drm_amdgpu_info_hw_ip, Errno> {
+) -> Result<bindings::drm_amdgpu_info_hw_ip, Errno> {
+    use bindings::drm_amdgpu_info_hw_ip;
+
     let fd = fd.as_fd();
     let raw_fd = fd.as_raw_fd();
 
@@ -455,6 +457,8 @@ pub unsafe fn ioctl_sensor_info(fd: impl AsFd, sensor_type: SENSOR_TYPE) -> Resu
 ///
 /// `fd` must be a file descriptor that has opened a valid AMDGPU device,
 pub unsafe fn ioctl_video_caps_info(fd: impl AsFd, cap_type: CAP_TYPE) -> Result<VideoCapsInfo, Errno> {
+    use bindings::drm_amdgpu_info_video_caps;
+
     let fd = fd.as_fd();
     let raw_fd = fd.as_raw_fd();
 
@@ -483,4 +487,58 @@ pub unsafe fn ioctl_video_caps_info(fd: impl AsFd, cap_type: CAP_TYPE) -> Result
     let caps_info = unsafe { caps_info.assume_init() };
 
     r.map(|_| VideoCapsInfo::from((&cap_type, &caps_info)))
+}
+
+/// # Safety
+///
+/// `fd` must be a file descriptor that has opened a valid AMDGPU device,
+///
+/// Note: `ip_instance` must be `0`.
+pub unsafe fn ioctl_firmware_version(
+    fd: impl AsFd,
+    fw_type: FW_TYPE,
+    ip_instance: u32,
+    index: u32,
+) -> Result<FwVer, Errno> {
+    use bindings::drm_amdgpu_info_firmware;
+
+    let fd = fd.as_fd();
+    let raw_fd = fd.as_raw_fd();
+
+    let mut arg: MaybeUninit<drm_amdgpu_info> = MaybeUninit::zeroed();
+    let mut fw_ver: MaybeUninit<drm_amdgpu_info_firmware> = MaybeUninit::zeroed();
+
+    ioctl_readwrite!(
+        amdgpu_get_firmware_version,
+        DRM_IOCTL_BASE,
+        DRM_COMMAND_BASE + DRM_AMDGPU_INFO,
+        drm_amdgpu_info
+    );
+
+    let arg_ptr = arg.as_mut_ptr();
+
+    unsafe {
+        ptr::addr_of_mut!((*arg_ptr).query).write(AMDGPU_INFO_FW_VERSION);
+        ptr::addr_of_mut!((*arg_ptr).return_size).write(size_of::<drm_amdgpu_info_firmware>() as u32);
+        ptr::addr_of_mut!((*arg_ptr).return_pointer).write(fw_ver.as_mut_ptr() as u64);
+        ptr::addr_of_mut!((*arg_ptr).__bindgen_anon_1.query_fw.fw_type).write(fw_type as u32);
+        ptr::addr_of_mut!((*arg_ptr).__bindgen_anon_1.query_fw.ip_instance).write(ip_instance as u32);
+        ptr::addr_of_mut!((*arg_ptr).__bindgen_anon_1.query_fw.index).write(index as u32);
+    }
+
+    let r = unsafe { amdgpu_get_firmware_version(raw_fd, arg_ptr) };
+
+    let _ = unsafe { arg.assume_init() };
+    let fw_ver = unsafe { fw_ver.assume_init() };
+
+    let (version, feature) = (fw_ver.ver, fw_ver.feature);
+    let fw_ver = FwVer {
+        fw_type,
+        ip_instance,
+        index,
+        version,
+        feature,
+    };
+
+    r.map(|_| fw_ver)
 }

@@ -165,6 +165,60 @@ fn info(pci_bus: &PCI::BUS_INFO) {
     }
 
     {
+        use AMDGPU::FW_VERSION::*;
+
+        let fw_list = [
+            FW_TYPE::VCE,
+            FW_TYPE::UVD,
+            FW_TYPE::GMC,
+            FW_TYPE::GFX_ME,
+            FW_TYPE::GFX_PFP,
+            FW_TYPE::GFX_CE,
+            FW_TYPE::GFX_RLC,
+            FW_TYPE::GFX_MEC,
+            FW_TYPE::SMC,
+            FW_TYPE::SDMA,
+            FW_TYPE::SOS,
+            FW_TYPE::ASD,
+            FW_TYPE::VCN,
+            FW_TYPE::GFX_RLC_RESTORE_LIST_CNTL,
+            FW_TYPE::GFX_RLC_RESTORE_LIST_GPM_MEM,
+            FW_TYPE::GFX_RLC_RESTORE_LIST_SRM_MEM,
+            FW_TYPE::DMCU,
+            FW_TYPE::TA,
+            FW_TYPE::DMCUB,
+            FW_TYPE::TOC,
+            FW_TYPE::CAP,
+            FW_TYPE::GFX_RLCP,
+            FW_TYPE::GFX_RLCV,
+            FW_TYPE::MES_KIQ,
+            FW_TYPE::MES,
+            FW_TYPE::IMU,
+            FW_TYPE::VPE,
+        ];
+
+        println!("\nFirmware info:");
+
+        for fw_type in &fw_list {
+            let fw_info = match unsafe { AMDGPU::ioctl_firmware_version(&f, *fw_type, 0, 0) } {
+                Ok(v) => v,
+                Err(_) => continue,
+            };
+
+            let (ver, ftr) = (fw_info.version, fw_info.feature);
+
+            if ver == 0 {
+                continue;
+            }
+
+            println!(
+                "{fw_type:<8} ver: {ver:>#10X}, feature: {ftr:>3}",
+                fw_type = fw_type.to_string(),
+            );
+        }
+    }
+
+    {
         use AMDGPU::VIDEO_CAPS::CAP_TYPE;
 
         println!("\nVideo caps:");
