@@ -438,7 +438,7 @@ pub unsafe fn ioctl_sensor_info(fd: impl AsFd, sensor_type: SENSOR_TYPE) -> Resu
 
     unsafe {
         ptr::addr_of_mut!((*arg_ptr).query).write(AMDGPU_INFO_SENSOR);
-        ptr::addr_of_mut!((*arg_ptr).return_size).write(size_of::<drm_amdgpu_info_hw_ip>() as u32);
+        ptr::addr_of_mut!((*arg_ptr).return_size).write(size_of::<u32>() as u32);
         ptr::addr_of_mut!((*arg_ptr).return_pointer).write(sensor_info.as_mut_ptr() as u64);
         ptr::addr_of_mut!((*arg_ptr).__bindgen_anon_1.sensor_info.type_).write(sensor_type as u32);
     }
