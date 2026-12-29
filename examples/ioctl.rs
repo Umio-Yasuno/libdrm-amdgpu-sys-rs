@@ -164,6 +164,19 @@ fn info(pci_bus: &PCI::BUS_INFO) {
         }
     }
 
+    {
+        use AMDGPU::VIDEO_CAPS::CAP_TYPE;
+
+        println!("\nVideo caps:");
+        if let Ok(codec_info) = unsafe { AMDGPU::ioctl_video_caps_info(&f, CAP_TYPE::DECODE) } {
+            println!("{codec_info:#?}");
+        }
+        if let Ok(codec_info) = unsafe { AMDGPU::ioctl_video_caps_info(&f, CAP_TYPE::ENCODE) } {
+            println!("{codec_info:#?}");
+        }
+    }
+
+
     if let Ok(vbios) = unsafe { AMDGPU::ioctl_vbios_info(&f) } {
         println!("\nVBIOS info:");
         println!("name: [{}]", vbios.name);

@@ -8,6 +8,7 @@ use bindings::{
     drm_amdgpu_memory_info,
     drm_amdgpu_info_vce_clock_table,
     drm_amdgpu_info_hw_ip,
+    drm_amdgpu_info_video_caps,
 };
 use bindings::{
     AMDGPU_INFO_NUM_BYTES_MOVED,
@@ -30,8 +31,13 @@ use bindings::{
     AMDGPU_INFO_HW_IP_COUNT,
     AMDGPU_INFO_HW_IP_INFO,
     AMDGPU_INFO_SENSOR,
+    AMDGPU_INFO_VIDEO_CAPS,
 };
-use crate::AMDGPU::{RasEnabledFeatures, VBIOS::VbiosInfo, HW_IP::{HwIpInfo, HW_IP_TYPE}, SENSOR_INFO::SENSOR_TYPE};
+use crate::AMDGPU::{self, RasEnabledFeatures};
+use AMDGPU::HW_IP::{HwIpInfo, HW_IP_TYPE};
+use AMDGPU::SENSOR_INFO::SENSOR_TYPE;
+use AMDGPU::VBIOS::VbiosInfo;
+use AMDGPU::VIDEO_CAPS::{VideoCapsInfo, CAP_TYPE};
 
 use std::os::fd::{AsFd, AsRawFd};
 
@@ -443,4 +449,38 @@ pub unsafe fn ioctl_sensor_info(fd: impl AsFd, sensor_type: SENSOR_TYPE) -> Resu
     let sensor_info = unsafe { sensor_info.assume_init() };
 
     r.map(|_| sensor_info)
+}
+
+/// # Safety
+///
+/// `fd` must be a file descriptor that has opened a valid AMDGPU device,
+pub unsafe fn ioctl_video_caps_info(fd: impl AsFd, cap_type: CAP_TYPE) -> Result<VideoCapsInfo, Errno> {
+    let fd = fd.as_fd();
+    let raw_fd = fd.as_raw_fd();
+
+    let mut arg: MaybeUninit<drm_amdgpu_info> = MaybeUninit::zeroed();
+    let mut caps_info: MaybeUninit<drm_amdgpu_info_video_caps> = MaybeUninit::zeroed();
+
+    ioctl_readwrite!(
+        amdgpu_get_video_caps_info,
+        DRM_IOCTL_BASE,
+        DRM_COMMAND_BASE + DRM_AMDGPU_INFO,
+        drm_amdgpu_info
+    );
+
+    let arg_ptr = arg.as_mut_ptr();
+
+    unsafe {
+        ptr::addr_of_mut!((*arg_ptr).query).write(AMDGPU_INFO_VIDEO_CAPS);
+        ptr::addr_of_mut!((*arg_ptr).return_size).write(size_of::<drm_amdgpu_info_video_caps>() as u32);
+        ptr::addr_of_mut!((*arg_ptr).return_pointer).write(caps_info.as_mut_ptr() as u64);
+        ptr::addr_of_mut!((*arg_ptr).__bindgen_anon_1.video_cap.type_).write(cap_type as u32);
+    }
+
+    let r = unsafe { amdgpu_get_video_caps_info(raw_fd, arg_ptr) };
+
+    let _ = unsafe { arg.assume_init() };
+    let caps_info = unsafe { caps_info.assume_init() };
+
+    r.map(|_| VideoCapsInfo::from((&cap_type, &caps_info)))
 }
