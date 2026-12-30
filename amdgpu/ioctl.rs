@@ -41,7 +41,6 @@ use AMDGPU::VIDEO_CAPS::{VideoCapsInfo, CAP_TYPE};
 
 use std::os::fd::{AsFd, AsRawFd};
 
-use core::ptr;
 use core::mem::{size_of, MaybeUninit};
 use nix::{errno::Errno, ioctl_readwrite};
 
@@ -62,9 +61,9 @@ unsafe fn ioctl<T>(fd: impl AsFd, info_id: u32) -> Result<T, Errno> {
     let arg_ptr = arg.as_mut_ptr();
 
     unsafe {
-        ptr::addr_of_mut!((*arg_ptr).query).write(info_id);
-        ptr::addr_of_mut!((*arg_ptr).return_size).write(size_of::<T>() as u32);
-        ptr::addr_of_mut!((*arg_ptr).return_pointer).write(info.as_mut_ptr() as u64);
+        (&raw mut (*arg_ptr).query).write(info_id);
+        (&raw mut (*arg_ptr).return_size).write(size_of::<T>() as u32);
+        (&raw mut (*arg_ptr).return_pointer).write(info.as_mut_ptr() as u64);
     }
 
     let r = unsafe { amdgpu_get_info_ioctl(raw_fd, arg_ptr) };
@@ -102,14 +101,14 @@ pub unsafe fn ioctl_read_mm_reg(
     let arg_ptr = arg.as_mut_ptr();
 
     unsafe {
-        ptr::addr_of_mut!((*arg_ptr).query).write(AMDGPU_INFO_READ_MMR_REG);
-        ptr::addr_of_mut!((*arg_ptr).return_size).write(size_of::<u32>() as u32);
-        ptr::addr_of_mut!((*arg_ptr).return_pointer).write(reg.as_mut_ptr() as u64);
+        (&raw mut (*arg_ptr).query).write(AMDGPU_INFO_READ_MMR_REG);
+        (&raw mut (*arg_ptr).return_size).write(size_of::<u32>() as u32);
+        (&raw mut (*arg_ptr).return_pointer).write(reg.as_mut_ptr() as u64);
 
-        ptr::addr_of_mut!((*arg_ptr).__bindgen_anon_1.read_mmr_reg.dword_offset).write(dword_offset);
-        ptr::addr_of_mut!((*arg_ptr).__bindgen_anon_1.read_mmr_reg.count).write(1);
-        ptr::addr_of_mut!((*arg_ptr).__bindgen_anon_1.read_mmr_reg.instance).write(0xFFFF_FFFF); // instance mask, full mask
-        ptr::addr_of_mut!((*arg_ptr).__bindgen_anon_1.read_mmr_reg.flags).write(0);
+        (&raw mut (*arg_ptr).__bindgen_anon_1.read_mmr_reg.dword_offset).write(dword_offset);
+        (&raw mut (*arg_ptr).__bindgen_anon_1.read_mmr_reg.count).write(1);
+        (&raw mut (*arg_ptr).__bindgen_anon_1.read_mmr_reg.instance).write(0xFFFF_FFFF); // instance mask, full mask
+        (&raw mut (*arg_ptr).__bindgen_anon_1.read_mmr_reg.flags).write(0);
     }
 
     let r = unsafe { amdgpu_read_mm_reg(raw_fd, arg_ptr) };
@@ -147,14 +146,14 @@ pub unsafe fn ioctl_read_mm_reg_vec(
     let arg_ptr = arg.as_mut_ptr();
 
     unsafe {
-        ptr::addr_of_mut!((*arg_ptr).query).write(AMDGPU_INFO_READ_MMR_REG);
-        ptr::addr_of_mut!((*arg_ptr).return_size).write(size_of::<u32>() as u32 * count);
-        ptr::addr_of_mut!((*arg_ptr).return_pointer).write(vec_reg.as_mut_ptr() as u64);
+        (&raw mut (*arg_ptr).query).write(AMDGPU_INFO_READ_MMR_REG);
+        (&raw mut (*arg_ptr).return_size).write(size_of::<u32>() as u32 * count);
+        (&raw mut (*arg_ptr).return_pointer).write(vec_reg.as_mut_ptr() as u64);
 
-        ptr::addr_of_mut!((*arg_ptr).__bindgen_anon_1.read_mmr_reg.dword_offset).write(dword_offset);
-        ptr::addr_of_mut!((*arg_ptr).__bindgen_anon_1.read_mmr_reg.count).write(count);
-        ptr::addr_of_mut!((*arg_ptr).__bindgen_anon_1.read_mmr_reg.instance).write(instance);
-        ptr::addr_of_mut!((*arg_ptr).__bindgen_anon_1.read_mmr_reg.flags).write(flags);
+        (&raw mut (*arg_ptr).__bindgen_anon_1.read_mmr_reg.dword_offset).write(dword_offset);
+        (&raw mut (*arg_ptr).__bindgen_anon_1.read_mmr_reg.count).write(count);
+        (&raw mut (*arg_ptr).__bindgen_anon_1.read_mmr_reg.instance).write(instance);
+        (&raw mut (*arg_ptr).__bindgen_anon_1.read_mmr_reg.flags).write(flags);
     }
 
     let r = unsafe { amdgpu_read_mm_reg_vec(raw_fd, arg_ptr) };
@@ -279,11 +278,11 @@ unsafe fn ioctl_vbios<T>(fd: impl AsFd, info_id: u32) -> Result<T, Errno> {
     let arg_ptr = arg.as_mut_ptr();
 
     unsafe {
-        ptr::addr_of_mut!((*arg_ptr).query).write(AMDGPU_INFO_VBIOS);
-        ptr::addr_of_mut!((*arg_ptr).return_size).write(size_of::<T>() as u32);
-        ptr::addr_of_mut!((*arg_ptr).return_pointer).write(vbios_info.as_mut_ptr() as u64);
+        (&raw mut (*arg_ptr).query).write(AMDGPU_INFO_VBIOS);
+        (&raw mut (*arg_ptr).return_size).write(size_of::<T>() as u32);
+        (&raw mut (*arg_ptr).return_pointer).write(vbios_info.as_mut_ptr() as u64);
 
-        ptr::addr_of_mut!((*arg_ptr).__bindgen_anon_1.vbios_info.type_).write(info_id);
+        (&raw mut (*arg_ptr).__bindgen_anon_1.vbios_info.type_).write(info_id);
     }
 
     let r = unsafe { amdgpu_get_vbios_info_ioctl(raw_fd, arg_ptr) };
@@ -350,10 +349,10 @@ pub unsafe fn ioctl_hw_ip_count(
     let arg_ptr = arg.as_mut_ptr();
 
     unsafe {
-        ptr::addr_of_mut!((*arg_ptr).query).write(AMDGPU_INFO_HW_IP_COUNT);
-        ptr::addr_of_mut!((*arg_ptr).__bindgen_anon_1.query_hw_ip.type_).write(type_ as u32);
-        ptr::addr_of_mut!((*arg_ptr).return_size).write(size_of::<u32>() as u32);
-        ptr::addr_of_mut!((*arg_ptr).return_pointer).write(hw_ip_count.as_mut_ptr() as u64);
+        (&raw mut (*arg_ptr).query).write(AMDGPU_INFO_HW_IP_COUNT);
+        (&raw mut (*arg_ptr).__bindgen_anon_1.query_hw_ip.type_).write(type_ as u32);
+        (&raw mut (*arg_ptr).return_size).write(size_of::<u32>() as u32);
+        (&raw mut (*arg_ptr).return_pointer).write(hw_ip_count.as_mut_ptr() as u64);
     }
 
     let r = unsafe { amdgpu_get_hw_ip_count(raw_fd, arg_ptr) };
@@ -390,11 +389,11 @@ pub unsafe fn ioctl_amdgpu_info_hw_ip(
     let arg_ptr = arg.as_mut_ptr();
 
     unsafe {
-        ptr::addr_of_mut!((*arg_ptr).query).write(AMDGPU_INFO_HW_IP_INFO);
-        ptr::addr_of_mut!((*arg_ptr).__bindgen_anon_1.query_hw_ip.type_).write(type_ as u32);
-        ptr::addr_of_mut!((*arg_ptr).__bindgen_anon_1.query_hw_ip.ip_instance).write(ip_instance);
-        ptr::addr_of_mut!((*arg_ptr).return_size).write(size_of::<drm_amdgpu_info_hw_ip>() as u32);
-        ptr::addr_of_mut!((*arg_ptr).return_pointer).write(hw_ip_info.as_mut_ptr() as u64);
+        (&raw mut (*arg_ptr).query).write(AMDGPU_INFO_HW_IP_INFO);
+        (&raw mut (*arg_ptr).__bindgen_anon_1.query_hw_ip.type_).write(type_ as u32);
+        (&raw mut (*arg_ptr).__bindgen_anon_1.query_hw_ip.ip_instance).write(ip_instance);
+        (&raw mut (*arg_ptr).return_size).write(size_of::<drm_amdgpu_info_hw_ip>() as u32);
+        (&raw mut (*arg_ptr).return_pointer).write(hw_ip_info.as_mut_ptr() as u64);
     }
 
     let r = unsafe { amdgpu_get_hw_ip_info(raw_fd, arg_ptr) };
@@ -439,10 +438,10 @@ pub unsafe fn ioctl_sensor_info(fd: impl AsFd, sensor_type: SENSOR_TYPE) -> Resu
     let arg_ptr = arg.as_mut_ptr();
 
     unsafe {
-        ptr::addr_of_mut!((*arg_ptr).query).write(AMDGPU_INFO_SENSOR);
-        ptr::addr_of_mut!((*arg_ptr).return_size).write(size_of::<u32>() as u32);
-        ptr::addr_of_mut!((*arg_ptr).return_pointer).write(sensor_info.as_mut_ptr() as u64);
-        ptr::addr_of_mut!((*arg_ptr).__bindgen_anon_1.sensor_info.type_).write(sensor_type as u32);
+        (&raw mut (*arg_ptr).query).write(AMDGPU_INFO_SENSOR);
+        (&raw mut (*arg_ptr).return_size).write(size_of::<u32>() as u32);
+        (&raw mut (*arg_ptr).return_pointer).write(sensor_info.as_mut_ptr() as u64);
+        (&raw mut (*arg_ptr).__bindgen_anon_1.sensor_info.type_).write(sensor_type as u32);
     }
 
     let r = unsafe { amdgpu_get_sensor_info(raw_fd, arg_ptr) };
@@ -475,10 +474,10 @@ pub unsafe fn ioctl_video_caps_info(fd: impl AsFd, cap_type: CAP_TYPE) -> Result
     let arg_ptr = arg.as_mut_ptr();
 
     unsafe {
-        ptr::addr_of_mut!((*arg_ptr).query).write(AMDGPU_INFO_VIDEO_CAPS);
-        ptr::addr_of_mut!((*arg_ptr).return_size).write(size_of::<drm_amdgpu_info_video_caps>() as u32);
-        ptr::addr_of_mut!((*arg_ptr).return_pointer).write(caps_info.as_mut_ptr() as u64);
-        ptr::addr_of_mut!((*arg_ptr).__bindgen_anon_1.video_cap.type_).write(cap_type as u32);
+        (&raw mut (*arg_ptr).query).write(AMDGPU_INFO_VIDEO_CAPS);
+        (&raw mut (*arg_ptr).return_size).write(size_of::<drm_amdgpu_info_video_caps>() as u32);
+        (&raw mut (*arg_ptr).return_pointer).write(caps_info.as_mut_ptr() as u64);
+        (&raw mut (*arg_ptr).__bindgen_anon_1.video_cap.type_).write(cap_type as u32);
     }
 
     let r = unsafe { amdgpu_get_video_caps_info(raw_fd, arg_ptr) };
@@ -518,12 +517,12 @@ pub unsafe fn ioctl_firmware_version(
     let arg_ptr = arg.as_mut_ptr();
 
     unsafe {
-        ptr::addr_of_mut!((*arg_ptr).query).write(AMDGPU_INFO_FW_VERSION);
-        ptr::addr_of_mut!((*arg_ptr).return_size).write(size_of::<drm_amdgpu_info_firmware>() as u32);
-        ptr::addr_of_mut!((*arg_ptr).return_pointer).write(fw_ver.as_mut_ptr() as u64);
-        ptr::addr_of_mut!((*arg_ptr).__bindgen_anon_1.query_fw.fw_type).write(fw_type as u32);
-        ptr::addr_of_mut!((*arg_ptr).__bindgen_anon_1.query_fw.ip_instance).write(ip_instance);
-        ptr::addr_of_mut!((*arg_ptr).__bindgen_anon_1.query_fw.index).write(index);
+        (&raw mut (*arg_ptr).query).write(AMDGPU_INFO_FW_VERSION);
+        (&raw mut (*arg_ptr).return_size).write(size_of::<drm_amdgpu_info_firmware>() as u32);
+        (&raw mut (*arg_ptr).return_pointer).write(fw_ver.as_mut_ptr() as u64);
+        (&raw mut (*arg_ptr).__bindgen_anon_1.query_fw.fw_type).write(fw_type as u32);
+        (&raw mut (*arg_ptr).__bindgen_anon_1.query_fw.ip_instance).write(ip_instance);
+        (&raw mut (*arg_ptr).__bindgen_anon_1.query_fw.index).write(index);
     }
 
     let r = unsafe { amdgpu_get_firmware_version(raw_fd, arg_ptr) };
