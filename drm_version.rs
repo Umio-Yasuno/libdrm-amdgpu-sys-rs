@@ -3,7 +3,7 @@ use crate::bindings;
 
 use crate::AMDGPU::DeviceHandle;
 use core::ffi::CStr;
-#[cfg(feature = "link_drm")]
+#[cfg(any(feature = "link_drm", feature = "ioctl"))]
 use std::os::fd::{AsFd, AsRawFd};
 
 #[derive(Debug, Clone)]
