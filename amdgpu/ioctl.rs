@@ -132,8 +132,8 @@ pub unsafe fn ioctl_read_mm_reg_vec(
     instance: u32,
     flags: u32,
 ) -> Result<Vec<u32>, Errno> {
+    // The AMDGPU driver returns -EINVAL when count > 128.
     if count > 128 {
-        eprintln!("");
         return Err(Errno::EINVAL);
     }
 
