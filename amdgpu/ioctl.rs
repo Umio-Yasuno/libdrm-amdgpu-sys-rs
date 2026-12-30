@@ -44,19 +44,19 @@ use std::os::fd::{AsFd, AsRawFd};
 use core::mem::{size_of, MaybeUninit};
 use nix::{errno::Errno, ioctl_readwrite};
 
+ioctl_readwrite!(
+    amdgpu_get_info_ioctl,
+    DRM_IOCTL_BASE,
+    DRM_COMMAND_BASE + DRM_AMDGPU_INFO,
+    drm_amdgpu_info
+);
+
 unsafe fn ioctl<T>(fd: impl AsFd, info_id: u32) -> Result<T, Errno> {
     let fd = fd.as_fd();
     let raw_fd = fd.as_raw_fd();
 
     let mut arg: MaybeUninit<drm_amdgpu_info> = MaybeUninit::zeroed();
     let mut info: MaybeUninit<T> = MaybeUninit::zeroed();
-
-    ioctl_readwrite!(
-        amdgpu_get_info_ioctl,
-        DRM_IOCTL_BASE,
-        DRM_COMMAND_BASE + DRM_AMDGPU_INFO,
-        drm_amdgpu_info
-    );
 
     let arg_ptr = arg.as_mut_ptr();
 
@@ -123,6 +123,8 @@ pub unsafe fn ioctl_read_mm_reg(
 ///
 /// `fd` must be a file descriptor that has opened a valid AMDGPU device,
 /// and `dword_offset` must be a value permitted by the AMDGPU driver.
+///
+/// `count` must be at most 128. If `count` is greater than 128, returns `Err(Errno::EINVAL)`.
 pub unsafe fn ioctl_read_mm_reg_vec(
     fd: impl AsFd,
     dword_offset: u32,
@@ -130,6 +132,11 @@ pub unsafe fn ioctl_read_mm_reg_vec(
     instance: u32,
     flags: u32,
 ) -> Result<Vec<u32>, Errno> {
+    if count > 128 {
+        eprintln!("");
+        return Err(Errno::EINVAL);
+    }
+
     let fd = fd.as_fd();
     let raw_fd = fd.as_raw_fd();
 
@@ -261,19 +268,19 @@ pub unsafe fn ioctl_ras_enabled_features(fd: impl AsFd) -> Result<RasEnabledFeat
     Ok(RasEnabledFeatures::new(v))
 }
 
+ioctl_readwrite!(
+    amdgpu_get_vbios_info_ioctl,
+    DRM_IOCTL_BASE,
+    DRM_COMMAND_BASE + DRM_AMDGPU_INFO,
+    drm_amdgpu_info
+);
+
 unsafe fn ioctl_vbios<T>(fd: impl AsFd, info_id: u32) -> Result<T, Errno> {
     let fd = fd.as_fd();
     let raw_fd = fd.as_raw_fd();
 
     let mut arg: MaybeUninit<drm_amdgpu_info> = MaybeUninit::zeroed();
     let mut vbios_info: MaybeUninit<T> = MaybeUninit::zeroed();
-
-    ioctl_readwrite!(
-        amdgpu_get_vbios_info_ioctl,
-        DRM_IOCTL_BASE,
-        DRM_COMMAND_BASE + DRM_AMDGPU_INFO,
-        drm_amdgpu_info
-    );
 
     let arg_ptr = arg.as_mut_ptr();
 
