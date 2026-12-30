@@ -146,7 +146,7 @@ pub const __USE_ISOC99: u32 = 1;
 pub const __USE_ISOC95: u32 = 1;
 pub const __USE_POSIX_IMPLICITLY: u32 = 1;
 pub const _POSIX_SOURCE: u32 = 1;
-pub const _POSIX_C_SOURCE: u32 = 200809;
+pub const _POSIX_C_SOURCE: u32 = 202405;
 pub const __USE_POSIX: u32 = 1;
 pub const __USE_POSIX2: u32 = 1;
 pub const __USE_POSIX199309: u32 = 1;
@@ -154,6 +154,7 @@ pub const __USE_POSIX199506: u32 = 1;
 pub const __USE_XOPEN2K: u32 = 1;
 pub const __USE_XOPEN2K8: u32 = 1;
 pub const _ATFILE_SOURCE: u32 = 1;
+pub const __USE_XOPEN2K24: u32 = 1;
 pub const __WORDSIZE: u32 = 64;
 pub const __WORDSIZE_TIME64_COMPAT32: u32 = 1;
 pub const __SYSCALL_WORDSIZE: u32 = 64;
@@ -173,7 +174,7 @@ pub const __STDC_IEC_60559_COMPLEX__: u32 = 201404;
 pub const __STDC_ISO_10646__: u32 = 201706;
 pub const __GNU_LIBRARY__: u32 = 6;
 pub const __GLIBC__: u32 = 2;
-pub const __GLIBC_MINOR__: u32 = 42;
+pub const __GLIBC_MINOR__: u32 = 43;
 pub const _SYS_CDEFS_H: u32 = 1;
 pub const __glibc_c99_flexarr_available: u32 = 1;
 pub const __LDOUBLE_REDIRECTS_TO_FLOAT128_ABI: u32 = 0;
@@ -373,9 +374,6 @@ pub const DRM_MODE_ATOMIC_NONBLOCK: u32 = 512;
 pub const DRM_MODE_ATOMIC_ALLOW_MODESET: u32 = 1024;
 pub const DRM_MODE_ATOMIC_FLAGS: u32 = 1795;
 pub const FORMAT_BLOB_CURRENT: u32 = 1;
-pub const DRM_IOCTL_BASE: u8 = 100u8;
-pub const DRM_COMMAND_BASE: u32 = 64;
-pub const DRM_COMMAND_END: u32 = 160;
 pub const DRM_EVENT_VBLANK: u32 = 1;
 pub const DRM_EVENT_FLIP_COMPLETE: u32 = 2;
 pub const DRM_EVENT_CRTC_SEQUENCE: u32 = 3;
@@ -1154,40 +1152,11 @@ pub struct drm_hw_lock {
 }
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
-pub struct drm_version {
-    #[doc = "< Major version"]
-    pub version_major: ::core::ffi::c_int,
-    #[doc = "< Minor version"]
-    pub version_minor: ::core::ffi::c_int,
-    #[doc = "< Patch level"]
-    pub version_patchlevel: ::core::ffi::c_int,
-    #[doc = "< Length of name buffer"]
-    pub name_len: __kernel_size_t,
-    #[doc = "< Name of driver"]
-    pub name: *mut ::core::ffi::c_char,
-    #[doc = "< Length of date buffer"]
-    pub date_len: __kernel_size_t,
-    #[doc = "< User-space buffer to hold date"]
-    pub date: *mut ::core::ffi::c_char,
-    #[doc = "< Length of desc buffer"]
-    pub desc_len: __kernel_size_t,
-    #[doc = "< User-space buffer to hold desc"]
-    pub desc: *mut ::core::ffi::c_char,
-}
-#[repr(C)]
-#[derive(Debug, Copy, Clone)]
 pub struct drm_unique {
     #[doc = "< Length of unique"]
     pub unique_len: __kernel_size_t,
     #[doc = "< Unique name for driver instantiation"]
     pub unique: *mut ::core::ffi::c_char,
-}
-#[repr(C)]
-#[derive(Debug, Copy, Clone)]
-pub struct drm_list {
-    #[doc = "< Length of user-space structures"]
-    pub count: ::core::ffi::c_int,
-    pub version: *mut drm_version,
 }
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
@@ -2248,9 +2217,7 @@ pub type drm_clip_rect_t = drm_clip_rect;
 pub type drm_drawable_info_t = drm_drawable_info;
 pub type drm_tex_region_t = drm_tex_region;
 pub type drm_hw_lock_t = drm_hw_lock;
-pub type drm_version_t = drm_version;
 pub type drm_unique_t = drm_unique;
-pub type drm_list_t = drm_list;
 pub type drm_block_t = drm_block;
 pub type drm_control_t = drm_control;
 pub use self::drm_map_flags as drm_map_flags_t;

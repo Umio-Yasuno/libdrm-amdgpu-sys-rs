@@ -128,10 +128,10 @@ pub mod PCI {
 }
 
 #[cfg(not(any(feature = "buildtime_bindgen", feature = "convert_amdgpu_ids")))]
-#[cfg(any(feature = "link_drm", feature = "dynamic_loading"))]
+#[cfg(any(feature = "link_drm", feature = "dynamic_loading", feature = "ioctl"))]
 mod drm_version;
 #[cfg(not(any(feature = "buildtime_bindgen", feature = "convert_amdgpu_ids")))]
-#[cfg(any(feature = "link_drm", feature = "dynamic_loading"))]
+#[cfg(any(feature = "link_drm", feature = "dynamic_loading", feature = "ioctl"))]
 pub use drm_version::*;
 
 #[cfg(not(any(feature = "buildtime_bindgen", feature = "convert_amdgpu_ids")))]

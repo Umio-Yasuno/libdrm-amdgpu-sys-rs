@@ -176,7 +176,7 @@ pub const __USE_ISOC99: u32 = 1;
 pub const __USE_ISOC95: u32 = 1;
 pub const __USE_POSIX_IMPLICITLY: u32 = 1;
 pub const _POSIX_SOURCE: u32 = 1;
-pub const _POSIX_C_SOURCE: u32 = 200809;
+pub const _POSIX_C_SOURCE: u32 = 202405;
 pub const __USE_POSIX: u32 = 1;
 pub const __USE_POSIX2: u32 = 1;
 pub const __USE_POSIX199309: u32 = 1;
@@ -184,6 +184,7 @@ pub const __USE_POSIX199506: u32 = 1;
 pub const __USE_XOPEN2K: u32 = 1;
 pub const __USE_XOPEN2K8: u32 = 1;
 pub const _ATFILE_SOURCE: u32 = 1;
+pub const __USE_XOPEN2K24: u32 = 1;
 pub const __WORDSIZE: u32 = 64;
 pub const __WORDSIZE_TIME64_COMPAT32: u32 = 1;
 pub const __SYSCALL_WORDSIZE: u32 = 64;
@@ -203,7 +204,7 @@ pub const __STDC_IEC_60559_COMPLEX__: u32 = 201404;
 pub const __STDC_ISO_10646__: u32 = 201706;
 pub const __GNU_LIBRARY__: u32 = 6;
 pub const __GLIBC__: u32 = 2;
-pub const __GLIBC_MINOR__: u32 = 42;
+pub const __GLIBC_MINOR__: u32 = 43;
 pub const _SYS_CDEFS_H: u32 = 1;
 pub const __glibc_c99_flexarr_available: u32 = 1;
 pub const __LDOUBLE_REDIRECTS_TO_FLOAT128_ABI: u32 = 0;
@@ -1079,7 +1080,7 @@ pub struct __pthread_mutex_s {
     pub __nusers: ::core::ffi::c_uint,
     pub __kind: ::core::ffi::c_int,
     pub __spins: ::core::ffi::c_short,
-    pub __elision: ::core::ffi::c_short,
+    pub __glibc_reserved: ::core::ffi::c_short,
     pub __list: __pthread_list_t,
 }
 #[repr(C)]
@@ -1093,8 +1094,7 @@ pub struct __pthread_rwlock_arch_t {
     pub __pad4: ::core::ffi::c_uint,
     pub __cur_writer: ::core::ffi::c_int,
     pub __shared: ::core::ffi::c_int,
-    pub __rwelision: ::core::ffi::c_schar,
-    pub __pad1: [::core::ffi::c_uchar; 7usize],
+    pub __pad1: ::core::ffi::c_ulong,
     pub __pad2: ::core::ffi::c_ulong,
     pub __flags: ::core::ffi::c_uint,
 }

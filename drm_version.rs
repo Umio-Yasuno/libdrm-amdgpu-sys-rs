@@ -1,8 +1,9 @@
-#[cfg(feature = "link_drm")]
+#[cfg(any(feature = "link_drm", feature = "ioctl"))]
 use crate::bindings;
 
 use crate::AMDGPU::DeviceHandle;
 use core::ffi::CStr;
+#[cfg(feature = "link_drm")]
 use std::os::fd::{AsFd, AsRawFd};
 
 #[derive(Debug, Clone)]
@@ -16,6 +17,7 @@ pub struct drmVersion {
 }
 
 impl DeviceHandle {
+    #[cfg(any(feature = "link_drm", feature = "dynamic_loading"))]
     pub fn get_drm_version_struct(&self) -> Result<drmVersion, i32> {
         #[cfg(feature = "link_drm")]
         let (get_func, free_func) = (bindings::drmGetVersion, bindings::drmFreeVersion);
