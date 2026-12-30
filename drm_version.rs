@@ -94,6 +94,7 @@ use nix::{ioctl_readwrite, errno::Errno};
 #[cfg(feature = "ioctl")]
 pub unsafe fn ioctl_drm_version_struct(fd: impl AsFd) -> Result<drmVersion, Errno> {
     use core::mem::MaybeUninit;
+    use core::ffi::c_char;
 
     const DRM_IOCTL_VERSION: u32 = 0x0;
 
@@ -119,9 +120,9 @@ pub unsafe fn ioctl_drm_version_struct(fd: impl AsFd) -> Result<drmVersion, Errn
     let date_len = unsafe { (*drm_ver_ptr).date_len as usize + 1 };
     let desc_len = unsafe { (*drm_ver_ptr).desc_len as usize + 1 };
 
-    let mut name = vec![0i8; name_len];
-    let mut date = vec![0i8; date_len];
-    let mut desc = vec![0i8; desc_len];
+    let mut name: Vec<c_char> = vec![0; name_len];
+    let mut date: Vec<c_char> = vec![0; date_len];
+    let mut desc: Vec<c_char> = vec![0; desc_len];
 
     let name_ptr = name.as_mut_ptr();
     let date_ptr = date.as_mut_ptr();
@@ -136,9 +137,9 @@ pub unsafe fn ioctl_drm_version_struct(fd: impl AsFd) -> Result<drmVersion, Errn
     let r = unsafe { drm_get_version(raw_fd, drm_ver_ptr) };
     let drm_ver = unsafe { drm_ver.assume_init() };
 
-    name[name_len-1] = '\0' as i8;
-    date[date_len-1] = '\0' as i8;
-    desc[desc_len-1] = '\0' as i8;
+    name[name_len-1] = '\0' as c_char;
+    date[date_len-1] = '\0' as c_char;
+    desc[desc_len-1] = '\0' as c_char;
 
     let name = unsafe { CStr::from_ptr(name_ptr).to_string_lossy().to_string() };
     let date = unsafe { CStr::from_ptr(date_ptr).to_string_lossy().to_string() };
