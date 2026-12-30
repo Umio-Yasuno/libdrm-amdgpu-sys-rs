@@ -522,8 +522,8 @@ pub unsafe fn ioctl_firmware_version(
         ptr::addr_of_mut!((*arg_ptr).return_size).write(size_of::<drm_amdgpu_info_firmware>() as u32);
         ptr::addr_of_mut!((*arg_ptr).return_pointer).write(fw_ver.as_mut_ptr() as u64);
         ptr::addr_of_mut!((*arg_ptr).__bindgen_anon_1.query_fw.fw_type).write(fw_type as u32);
-        ptr::addr_of_mut!((*arg_ptr).__bindgen_anon_1.query_fw.ip_instance).write(ip_instance as u32);
-        ptr::addr_of_mut!((*arg_ptr).__bindgen_anon_1.query_fw.index).write(index as u32);
+        ptr::addr_of_mut!((*arg_ptr).__bindgen_anon_1.query_fw.ip_instance).write(ip_instance);
+        ptr::addr_of_mut!((*arg_ptr).__bindgen_anon_1.query_fw.index).write(index);
     }
 
     let r = unsafe { amdgpu_get_firmware_version(raw_fd, arg_ptr) };

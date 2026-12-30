@@ -85,3 +85,71 @@ pub fn get_drm_version_struct_with_fd(fd: impl AsFd) -> Result<drmVersion, i32> 
     })
 }
 
+#[cfg(feature = "ioctl")]
+use nix::{ioctl_readwrite, errno::Errno};
+
+/// # Safety
+///
+/// `fd` must be a file descriptor that has opened a valid AMDGPU device,
+#[cfg(feature = "ioctl")]
+pub unsafe fn ioctl_drm_version_struct(fd: impl AsFd) -> Result<drmVersion, Errno> {
+    use core::mem::MaybeUninit;
+
+    const DRM_IOCTL_VERSION: u32 = 0x0;
+
+    let fd = fd.as_fd();
+    let raw_fd = fd.as_raw_fd();
+
+    let mut drm_ver: MaybeUninit<bindings::drm_version> = MaybeUninit::zeroed();
+    let drm_ver_ptr = drm_ver.as_mut_ptr();
+
+    ioctl_readwrite!(
+        drm_get_version,
+        bindings::DRM_IOCTL_BASE,
+        DRM_IOCTL_VERSION,
+        bindings::drm_version
+    );
+
+    if let Err(e) = unsafe { drm_get_version(raw_fd, drm_ver_ptr) } {
+        let _ = unsafe { drm_ver.assume_init() };
+        return Err(e);
+    }
+
+    let name_len = unsafe { (*drm_ver_ptr).name_len as usize + 1 };
+    let date_len = unsafe { (*drm_ver_ptr).date_len as usize + 1 };
+    let desc_len = unsafe { (*drm_ver_ptr).desc_len as usize + 1 };
+
+    let mut name = vec![0i8; name_len];
+    let mut date = vec![0i8; date_len];
+    let mut desc = vec![0i8; desc_len];
+
+    let name_ptr = name.as_mut_ptr();
+    let date_ptr = date.as_mut_ptr();
+    let desc_ptr = desc.as_mut_ptr();
+
+    unsafe {
+        (&raw mut (*drm_ver_ptr).name).write(name_ptr);
+        (&raw mut (*drm_ver_ptr).date).write(date_ptr);
+        (&raw mut (*drm_ver_ptr).desc).write(desc_ptr);
+    }
+
+    let r = unsafe { drm_get_version(raw_fd, drm_ver_ptr) };
+    let drm_ver = unsafe { drm_ver.assume_init() };
+
+    name[name_len-1] = '\0' as i8;
+    date[date_len-1] = '\0' as i8;
+    desc[desc_len-1] = '\0' as i8;
+
+    let name = unsafe { CStr::from_ptr(name_ptr).to_string_lossy().to_string() };
+    let date = unsafe { CStr::from_ptr(date_ptr).to_string_lossy().to_string() };
+    let desc = unsafe { CStr::from_ptr(desc_ptr).to_string_lossy().to_string() };
+
+    r.map(|_| drmVersion {
+        version_major: drm_ver.version_major,
+        version_minor: drm_ver.version_minor,
+        version_patchlevel: drm_ver.version_patchlevel,
+        name,
+        date,
+        desc,
+    })
+}

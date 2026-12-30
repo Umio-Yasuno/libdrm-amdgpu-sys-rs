@@ -7,6 +7,10 @@ fn info(pci_bus: &PCI::BUS_INFO) {
     let f = File::open(device_path).unwrap();
     let f = f.as_fd();
 
+    if let Ok(drm_ver) = unsafe { ioctl_drm_version_struct(&f) } {
+        println!("{drm_ver:#?}");
+    }
+
     if let Ok(ext_info) = unsafe { AMDGPU::ioctl_device_info(&f) } {
         use AMDGPU::GPU_INFO;
 
