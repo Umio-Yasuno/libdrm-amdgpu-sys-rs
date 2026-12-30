@@ -10,3 +10,4 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - run: cargo check
       - run: cargo check --no-default-features --features="dynamic_loading"
+      - run: cargo check --no-default-features --features="ioctl"
