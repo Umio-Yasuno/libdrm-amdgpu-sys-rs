@@ -1,6 +1,6 @@
-use crate::bindings::{self, amdgpu_gpu_info};
 pub use crate::AMDGPU::drm_amdgpu_info_device;
 use crate::AMDGPU::{self, ASIC_NAME, GfxTargetVersion};
+use crate::bindings::{self, amdgpu_gpu_info};
 
 /// Information that [amdgpu_gpu_info] and [drm_amdgpu_info_device] have in common
 pub trait GPU_INFO {
@@ -71,7 +71,11 @@ pub trait GPU_INFO {
     /// \[CU\] * \[Lane\] * 2 \[ops\] * \[GHz\]
     fn peak_gflops(&self) -> u32 {
         let cu = self.cu_active_number();
-        let lane = if self.get_chip_class() >= AMDGPU::CHIP_CLASS::GFX11 { 128 } else { 64 };
+        let lane = if self.get_chip_class() >= AMDGPU::CHIP_CLASS::GFX11 {
+            128
+        } else {
+            64
+        };
         let mhz = (self.max_engine_clock() / 1000) as u32;
         (cu * lane * 2 * mhz) / 1000
     }
@@ -85,10 +89,11 @@ pub trait GPU_INFO {
         find_device_name(did, rid)
     }
 
-    /// Returns the default marketing name ("AMD Radeon Graphics") 
+    /// Returns the default marketing name ("AMD Radeon Graphics")
     /// when the device name is not available.
     fn find_device_name_or_default(&self) -> String {
-        self.find_device_name().unwrap_or(AMDGPU::DEFAULT_DEVICE_NAME.to_string())
+        self.find_device_name()
+            .unwrap_or(AMDGPU::DEFAULT_DEVICE_NAME.to_string())
     }
 
     fn get_max_good_cu_per_sa(&self) -> u32 {
@@ -263,25 +268,26 @@ impl drm_amdgpu_info_device {
             ASIC_NAME::CHIP_CARRIZO => (8, 0, 1),
             ASIC_NAME::CHIP_HAWAII => (7, 0, 1),
             ASIC_NAME::CHIP_TONGA => (8, 0, 2),
-            ASIC_NAME::CHIP_FIJI |
-            ASIC_NAME::CHIP_POLARIS10 |
-            ASIC_NAME::CHIP_POLARIS11 |
-            ASIC_NAME::CHIP_POLARIS12 |
-            ASIC_NAME::CHIP_VEGAM => (8, 0, 3),
+            ASIC_NAME::CHIP_FIJI
+            | ASIC_NAME::CHIP_POLARIS10
+            | ASIC_NAME::CHIP_POLARIS11
+            | ASIC_NAME::CHIP_POLARIS12
+            | ASIC_NAME::CHIP_VEGAM => (8, 0, 3),
             ASIC_NAME::CHIP_VEGA10 => (9, 0, 0),
-            ASIC_NAME::CHIP_RAVEN |
-            ASIC_NAME::CHIP_RAVEN2 => (9, 0, 2),
+            ASIC_NAME::CHIP_RAVEN | ASIC_NAME::CHIP_RAVEN2 => (9, 0, 2),
             ASIC_NAME::CHIP_RENOIR => (9, 0, 12),
             ASIC_NAME::CHIP_VEGA20 => (9, 0, 6),
             ASIC_NAME::CHIP_ARCTURUS => (9, 0, 8),
             ASIC_NAME::CHIP_ALDEBARAN => (9, 0, 10),
-            ASIC_NAME::CHIP_GFX940 => if self.chip_rev > 1 {
-                (9, 4, 2)
-            } else if self.is_apu() {
-                (9, 4, 0)
-            } else {
-                (9, 4, 1)
-            },
+            ASIC_NAME::CHIP_GFX940 => {
+                if self.chip_rev > 1 {
+                    (9, 4, 2)
+                } else if self.is_apu() {
+                    (9, 4, 0)
+                } else {
+                    (9, 4, 1)
+                }
+            }
             ASIC_NAME::CHIP_NAVI10 => (10, 1, 0),
             ASIC_NAME::CHIP_NAVI12 => (10, 1, 1),
             ASIC_NAME::CHIP_NAVI14 => (10, 1, 2),
@@ -296,8 +302,7 @@ impl drm_amdgpu_info_device {
             ASIC_NAME::CHIP_GFX1100 => (11, 0, 0),
             ASIC_NAME::CHIP_GFX1101 => (11, 0, 1),
             ASIC_NAME::CHIP_GFX1102 => (11, 0, 2),
-            ASIC_NAME::CHIP_GFX1103_R1 |
-            ASIC_NAME::CHIP_GFX1103_R2 => (11, 0, 3),
+            ASIC_NAME::CHIP_GFX1103_R1 | ASIC_NAME::CHIP_GFX1103_R2 => (11, 0, 3),
             ASIC_NAME::CHIP_GFX1150 => (11, 5, 0),
             ASIC_NAME::CHIP_GFX1151 => (11, 5, 1),
             ASIC_NAME::CHIP_GFX1152 => (11, 5, 2),
@@ -328,7 +333,7 @@ pub fn find_device_name(device_id: u32, revision_id: u32) -> Option<String> {
     Some(name.to_string())
 }
 
-/// Returns the default marketing name ("AMD Radeon Graphics") 
+/// Returns the default marketing name ("AMD Radeon Graphics")
 /// when the device name is not available.
 pub fn find_device_name_or_default(device_id: u32, revision_id: u32) -> String {
     find_device_name(device_id, revision_id).unwrap_or(AMDGPU::DEFAULT_DEVICE_NAME.to_string())

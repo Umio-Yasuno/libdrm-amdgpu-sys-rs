@@ -1,47 +1,32 @@
+use crate::AMDGPU::{self, RasEnabledFeatures};
 use crate::bindings;
-use bindings::{DRM_IOCTL_BASE, DRM_COMMAND_BASE, DRM_AMDGPU_INFO, drm_amdgpu_info};
+use AMDGPU::FW_VERSION::{FW_TYPE, FwVer};
+use AMDGPU::HW_IP::{HW_IP_TYPE, HwIpInfo};
+use AMDGPU::SENSOR_INFO::SENSOR_TYPE;
+use AMDGPU::VBIOS::VbiosInfo;
+use AMDGPU::VIDEO_CAPS::{CAP_TYPE, VideoCapsInfo};
+use bindings::{
+    AMDGPU_INFO_DEV_INFO, AMDGPU_INFO_FW_VERSION, AMDGPU_INFO_GDS_CONFIG, AMDGPU_INFO_GTT_USAGE,
+    AMDGPU_INFO_HW_IP_COUNT, AMDGPU_INFO_HW_IP_INFO, AMDGPU_INFO_MEMORY,
+    AMDGPU_INFO_NUM_BYTES_MOVED, AMDGPU_INFO_NUM_EVICTIONS, AMDGPU_INFO_NUM_VRAM_CPU_PAGE_FAULTS,
+    AMDGPU_INFO_RAS_ENABLED_FEATURES, AMDGPU_INFO_READ_MMR_REG, AMDGPU_INFO_SENSOR,
+    AMDGPU_INFO_VBIOS, AMDGPU_INFO_VBIOS_INFO, AMDGPU_INFO_VBIOS_SIZE, AMDGPU_INFO_VCE_CLOCK_TABLE,
+    AMDGPU_INFO_VIDEO_CAPS, AMDGPU_INFO_VIS_VRAM_USAGE, AMDGPU_INFO_VRAM_GTT,
+    AMDGPU_INFO_VRAM_LOST_COUNTER, AMDGPU_INFO_VRAM_USAGE,
+};
+use bindings::{DRM_AMDGPU_INFO, DRM_COMMAND_BASE, DRM_IOCTL_BASE, drm_amdgpu_info};
 use bindings::{
     // amdgpu_gpu_info,
     drm_amdgpu_info_device,
     drm_amdgpu_info_gds,
+    drm_amdgpu_info_vce_clock_table,
     drm_amdgpu_info_vram_gtt,
     drm_amdgpu_memory_info,
-    drm_amdgpu_info_vce_clock_table,
 };
-use bindings::{
-    AMDGPU_INFO_NUM_BYTES_MOVED,
-    AMDGPU_INFO_NUM_EVICTIONS,
-    AMDGPU_INFO_VRAM_LOST_COUNTER,
-    AMDGPU_INFO_DEV_INFO,
-    AMDGPU_INFO_GDS_CONFIG,
-    AMDGPU_INFO_VRAM_GTT,
-    AMDGPU_INFO_MEMORY,
-    AMDGPU_INFO_VRAM_USAGE,
-    AMDGPU_INFO_VIS_VRAM_USAGE,
-    AMDGPU_INFO_GTT_USAGE,
-    AMDGPU_INFO_VCE_CLOCK_TABLE,
-    AMDGPU_INFO_NUM_VRAM_CPU_PAGE_FAULTS,
-    AMDGPU_INFO_RAS_ENABLED_FEATURES,
-    AMDGPU_INFO_READ_MMR_REG,
-    AMDGPU_INFO_VBIOS_INFO,
-    AMDGPU_INFO_VBIOS,
-    AMDGPU_INFO_VBIOS_SIZE,
-    AMDGPU_INFO_HW_IP_COUNT,
-    AMDGPU_INFO_HW_IP_INFO,
-    AMDGPU_INFO_SENSOR,
-    AMDGPU_INFO_VIDEO_CAPS,
-    AMDGPU_INFO_FW_VERSION,
-};
-use crate::AMDGPU::{self, RasEnabledFeatures};
-use AMDGPU::FW_VERSION::{FwVer, FW_TYPE};
-use AMDGPU::HW_IP::{HwIpInfo, HW_IP_TYPE};
-use AMDGPU::SENSOR_INFO::SENSOR_TYPE;
-use AMDGPU::VBIOS::VbiosInfo;
-use AMDGPU::VIDEO_CAPS::{VideoCapsInfo, CAP_TYPE};
 
 use std::os::fd::{AsFd, AsRawFd};
 
-use core::mem::{size_of, MaybeUninit};
+use core::mem::{MaybeUninit, size_of};
 use nix::{errno::Errno, ioctl_readwrite};
 
 ioctl_readwrite!(
@@ -224,7 +209,9 @@ pub unsafe fn ioctl_gds_info(fd: impl AsFd) -> Result<drm_amdgpu_info_gds, Errno
 /// `fd` must be a file descriptor that has opened a valid AMDGPU device,
 /// AMDGPU driver returns invalid [drm_amdgpu_info_vce_clock_table].
 /// ref: <https://gitlab.freedesktop.org/drm/amd/-/issues/2391>
-pub unsafe fn ioctl_vce_clock_info(fd: impl AsFd) -> Result<drm_amdgpu_info_vce_clock_table, Errno> {
+pub unsafe fn ioctl_vce_clock_info(
+    fd: impl AsFd,
+) -> Result<drm_amdgpu_info_vce_clock_table, Errno> {
     unsafe { ioctl(fd, AMDGPU_INFO_VCE_CLOCK_TABLE) }
 }
 
@@ -326,20 +313,24 @@ pub unsafe fn ioctl_vbios_info(fd: impl AsFd) -> Result<VbiosInfo, Errno> {
             String::from_utf8(v.get(..index).unwrap_or_default().to_vec())
         } else {
             String::from_utf8(v)
-        }.unwrap_or_default()
+        }
+        .unwrap_or_default()
     });
 
-    Ok(VbiosInfo { name, pn, ver, date, size })
+    Ok(VbiosInfo {
+        name,
+        pn,
+        ver,
+        date,
+        size,
+    })
 }
 
 /// # Safety
 ///
 /// `fd` must be a file descriptor that has opened a valid AMDGPU device,
 /// Note: `ip_instance` must be less than `AMDGPU_HW_IP_INSTANCE_MAX_COUNT` (`0` recommended)
-pub unsafe fn ioctl_hw_ip_count(
-    fd: impl AsFd,
-    type_: HW_IP_TYPE,
-) -> Result<u32, Errno> {
+pub unsafe fn ioctl_hw_ip_count(fd: impl AsFd, type_: HW_IP_TYPE) -> Result<u32, Errno> {
     let fd = fd.as_fd();
     let raw_fd = fd.as_raw_fd();
 
@@ -462,7 +453,10 @@ pub unsafe fn ioctl_sensor_info(fd: impl AsFd, sensor_type: SENSOR_TYPE) -> Resu
 /// # Safety
 ///
 /// `fd` must be a file descriptor that has opened a valid AMDGPU device,
-pub unsafe fn ioctl_video_caps_info(fd: impl AsFd, cap_type: CAP_TYPE) -> Result<VideoCapsInfo, Errno> {
+pub unsafe fn ioctl_video_caps_info(
+    fd: impl AsFd,
+    cap_type: CAP_TYPE,
+) -> Result<VideoCapsInfo, Errno> {
     use bindings::drm_amdgpu_info_video_caps;
 
     let fd = fd.as_fd();

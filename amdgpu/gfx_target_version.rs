@@ -14,19 +14,23 @@ impl GfxTargetVersion {
 impl From<u32> for GfxTargetVersion {
     /// e.g. 90012, 100302
     fn from(value: u32) -> Self {
-        let [major, minor, stepping] = [
-            value / 10000,
-            (value / 100) % 100,
-            value % 100,
-        ];
+        let [major, minor, stepping] = [value / 10000, (value / 100) % 100, value % 100];
 
-        Self { major, minor, stepping }
+        Self {
+            major,
+            minor,
+            stepping,
+        }
     }
 }
 
 impl From<(u32, u32, u32)> for GfxTargetVersion {
     fn from((major, minor, stepping): (u32, u32, u32)) -> Self {
-        Self { major, minor, stepping }
+        Self {
+            major,
+            minor,
+            stepping,
+        }
     }
 }
 

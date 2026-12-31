@@ -1,12 +1,12 @@
 use crate::AMDGPU::DeviceHandle;
-use crate::query_error;
 use crate::bindings::{self, amdgpu_context_handle};
+use crate::query_error;
 use core::mem::MaybeUninit;
 
 #[cfg(feature = "dynamic_loading")]
-use std::sync::Arc;
-#[cfg(feature = "dynamic_loading")]
 use crate::DynLibDrmAmdgpu;
+#[cfg(feature = "dynamic_loading")]
+use std::sync::Arc;
 
 pub struct ContextHandle {
     pub(crate) ctx_handle: amdgpu_context_handle,
@@ -44,18 +44,20 @@ impl ContextHandle {
         }
     }
 
-    unsafe fn free(&self) -> Result<(), i32> { unsafe {
-        #[cfg(not(feature = "dynamic_loading"))]
-        let func = bindings::amdgpu_cs_ctx_free;
-        #[cfg(feature = "dynamic_loading")]
-        let func = self.libdrm_amdgpu.amdgpu_cs_ctx_free;
+    unsafe fn free(&self) -> Result<(), i32> {
+        unsafe {
+            #[cfg(not(feature = "dynamic_loading"))]
+            let func = bindings::amdgpu_cs_ctx_free;
+            #[cfg(feature = "dynamic_loading")]
+            let func = self.libdrm_amdgpu.amdgpu_cs_ctx_free;
 
-        let r = func(self.ctx_handle);
+            let r = func(self.ctx_handle);
 
-        query_error!(r);
+            query_error!(r);
 
-        Ok(())
-    }}
+            Ok(())
+        }
+    }
 
     fn stable_pstate(
         &self,
@@ -93,23 +95,28 @@ impl ContextHandle {
     }
 
     pub fn get_stable_pstate(&self) -> Result<StablePstateFlag, i32> {
-        self.stable_pstate(bindings::AMDGPU_CTX_OP_GET_STABLE_PSTATE, StablePstateFlag::NONE)
+        self.stable_pstate(
+            bindings::AMDGPU_CTX_OP_GET_STABLE_PSTATE,
+            StablePstateFlag::NONE,
+        )
     }
 }
 
 impl Drop for ContextHandle {
     fn drop(&mut self) {
-        unsafe { self.free().unwrap(); }
+        unsafe {
+            self.free().unwrap();
+        }
     }
 }
 
 use crate::bindings::{
+    AMDGPU_CTX_STABLE_PSTATE_MIN_MCLK,
+    AMDGPU_CTX_STABLE_PSTATE_MIN_SCLK,
     // AMDGPU_CTX_STABLE_PSTATE_FLAGS_MASK,
     AMDGPU_CTX_STABLE_PSTATE_NONE,
-    AMDGPU_CTX_STABLE_PSTATE_STANDARD,
-    AMDGPU_CTX_STABLE_PSTATE_MIN_SCLK,
-    AMDGPU_CTX_STABLE_PSTATE_MIN_MCLK,
     AMDGPU_CTX_STABLE_PSTATE_PEAK,
+    AMDGPU_CTX_STABLE_PSTATE_STANDARD,
 };
 
 #[repr(u32)]

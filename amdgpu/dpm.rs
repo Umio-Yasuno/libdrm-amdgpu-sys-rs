@@ -41,7 +41,7 @@ impl DpmClockRange {
         // ref: https://www.kernel.org/doc/html/v6.16-rc6/gpu/amdgpu/thermal.html#pp-dpm
         let mut chars = s.chars().skip(1);
         let mhz_pos = chars.position(|c| c.is_ascii_alphabetic())?;
-        let s = s.get(3..mhz_pos+1)?;
+        let s = s.get(3..mhz_pos + 1)?;
         s.parse::<u32>().ok()
     }
 
@@ -77,7 +77,7 @@ impl DpmClockRange {
         if len == 2 || len == 3 {
             return Self::parse_fine_grained_dpm(clk_type, lines);
         }
-        
+
         let [first, last] = [lines.first()?, lines.last()?].map(|s| Self::parse_mhz(s));
         let [first, last] = [first?, last?];
 
@@ -96,10 +96,7 @@ impl DpmClockRange {
     }
 }
 
-pub(crate) fn get_min_max_from_dpm<
-    T: std::cmp::Ord + std::marker::Copy,
-    P: Into<PathBuf>
->(
+pub(crate) fn get_min_max_from_dpm<T: std::cmp::Ord + std::marker::Copy, P: Into<PathBuf>>(
     sysfs_path: P,
     parse: fn(&str) -> Option<T>,
 ) -> Option<[T; 2]> {
@@ -113,8 +110,5 @@ pub(crate) fn get_min_max_from_dpm<
         None => return Some([first; 2]),
     };
 
-    Some([
-        std::cmp::min(first, last),
-        std::cmp::max(first, last),
-    ])
+    Some([std::cmp::min(first, last), std::cmp::max(first, last)])
 }

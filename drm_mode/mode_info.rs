@@ -1,31 +1,18 @@
 use crate::bindings;
 pub use bindings::drmModeModeInfo;
 use bindings::{
-    DRM_MODE_TYPE_PREFERRED,
-    DRM_MODE_TYPE_USERDEF,
-    DRM_MODE_TYPE_DRIVER,
+    DRM_MODE_FLAG_CLKDIV2, DRM_MODE_FLAG_CSYNC, DRM_MODE_FLAG_DBLCLK, DRM_MODE_FLAG_DBLSCAN,
+    DRM_MODE_FLAG_HSKEW, DRM_MODE_FLAG_INTERLACE, DRM_MODE_FLAG_NCSYNC, DRM_MODE_FLAG_NHSYNC,
+    DRM_MODE_FLAG_NVSYNC, DRM_MODE_FLAG_PCSYNC, DRM_MODE_FLAG_PHSYNC, DRM_MODE_FLAG_PVSYNC,
 };
-use bindings::{
-    DRM_MODE_FLAG_PHSYNC,
-    DRM_MODE_FLAG_NHSYNC,
-    DRM_MODE_FLAG_PVSYNC,
-    DRM_MODE_FLAG_NVSYNC,
-    DRM_MODE_FLAG_INTERLACE,
-    DRM_MODE_FLAG_DBLSCAN,
-    DRM_MODE_FLAG_CSYNC,
-    DRM_MODE_FLAG_PCSYNC,
-    DRM_MODE_FLAG_NCSYNC,
-    DRM_MODE_FLAG_HSKEW,
-    DRM_MODE_FLAG_DBLCLK,
-    DRM_MODE_FLAG_CLKDIV2,
-};
+use bindings::{DRM_MODE_TYPE_DRIVER, DRM_MODE_TYPE_PREFERRED, DRM_MODE_TYPE_USERDEF};
 
 macro_rules! impl_mode_info {
     ($name: tt, $flag: expr_2021) => {
         pub fn $name(&self) -> bool {
             (self.type_ & $flag) != 0
         }
-    }
+    };
 }
 
 macro_rules! impl_flag {
@@ -33,7 +20,7 @@ macro_rules! impl_flag {
         pub fn $name(&self) -> bool {
             (self.flags & $flag) != 0
         }
-    }
+    };
 }
 
 impl drmModeModeInfo {

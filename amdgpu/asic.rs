@@ -1,27 +1,27 @@
 /*
-************************************************************************************************************************
-*
-*  Copyright (C) 2017-2022 Advanced Micro Devices, Inc.  All rights reserved.
-*
-* Permission is hereby granted, free of charge, to any person obtaining a
-* copy of this software and associated documentation files (the "Software"),
-* to deal in the Software without restriction, including without limitation
-* the rights to use, copy, modify, merge, publish, distribute, sublicense,
-* and/or sell copies of the Software, and to permit persons to whom the
-* Software is furnished to do so, subject to the following conditions:
-*
-* The above copyright notice and this permission notice shall be included in
-* all copies or substantial portions of the Software.
-*
-* THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-* IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-* FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
-* THE COPYRIGHT HOLDER(S) OR AUTHOR(S) BE LIABLE FOR ANY CLAIM, DAMAGES OR
-* OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
-* ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
-* OTHER DEALINGS IN THE SOFTWARE
-*
-***********************************************************************************************************************/
+ ************************************************************************************************************************
+ *
+ *  Copyright (C) 2017-2022 Advanced Micro Devices, Inc.  All rights reserved.
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a
+ * copy of this software and associated documentation files (the "Software"),
+ * to deal in the Software without restriction, including without limitation
+ * the rights to use, copy, modify, merge, publish, distribute, sublicense,
+ * and/or sell copies of the Software, and to permit persons to whom the
+ * Software is furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in
+ * all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
+ * THE COPYRIGHT HOLDER(S) OR AUTHOR(S) BE LIABLE FOR ANY CLAIM, DAMAGES OR
+ * OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+ * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+ * OTHER DEALINGS IN THE SOFTWARE
+ *
+ ***********************************************************************************************************************/
 
 /*
     https://gitlab.freedesktop.org/mesa/mesa/-/blob/main/src/amd/common/amd_family.h
@@ -122,11 +122,11 @@ pub enum ASIC_NAME {
     CHIP_RENOIR,    /* Ryzen 4000, 5000 */
     CHIP_ARCTURUS,  /* MI100 */
     CHIP_ALDEBARAN, /* MI200 */
-    CHIP_GFX940, /* MI300, Aqua Vanjaram */
+    CHIP_GFX940,    /* MI300, Aqua Vanjaram */
     /* GFX10.1 (RDNA 1) */
-    CHIP_NAVI10, /* Radeon 5600, 5700 */
-    CHIP_NAVI12, /* Radeon Pro 5600M */
-    CHIP_NAVI14, /* Radeon 5300, 5500 */
+    CHIP_NAVI10,  /* Radeon 5600, 5700 */
+    CHIP_NAVI12,  /* Radeon Pro 5600M */
+    CHIP_NAVI14,  /* Radeon 5300, 5500 */
     CHIP_GFX1013, /* BC-250 */
     /* GFX10.3 (RDNA 2) */
     CHIP_NAVI21,    /* Radeon 6800, 6900 */
@@ -135,13 +135,13 @@ pub enum ASIC_NAME {
     CHIP_NAVI23,    /* Radeon 6600 */
     CHIP_NAVI24,    /* Radeon 6400, 6500 */
     CHIP_REMBRANDT, /* Ryzen 6000 */
-    CHIP_GFX1036, /* Raphael, Mendocino, Granite Ridge */
+    CHIP_GFX1036,   /* Raphael, Mendocino, Granite Ridge */
     /* GFX11 (RDNA 3) */
-    CHIP_GFX1100, /* Navi31 */
-    CHIP_GFX1101, /* Navi32 */
-    CHIP_GFX1102, /* Navi33 */
-    CHIP_GFX1103_R1, /* Phoenix1 */
-    CHIP_GFX1103_R2, /* Phoenix2 */
+    CHIP_GFX1100,     /* Navi31 */
+    CHIP_GFX1101,     /* Navi32 */
+    CHIP_GFX1102,     /* Navi33 */
+    CHIP_GFX1103_R1,  /* Phoenix1 */
+    CHIP_GFX1103_R2,  /* Phoenix2 */
     CHIP_GFX1103_R1X, /* Hawk Point1 */
     CHIP_GFX1103_R2X, /* Hawk Point2 */
     /* GFX11.5 (RDNA 3.5) */
@@ -248,8 +248,7 @@ impl ASIC_NAME {
                 0xF0..0xFF => Self::CHIP_GFX1103_R2X,
                 _ => Self::CHIP_UNKNOWN,
             },
-            FAMILY_NAME::GC_10_3_6 |
-            FAMILY_NAME::GC_10_3_7 => Self::CHIP_GFX1036,
+            FAMILY_NAME::GC_10_3_6 | FAMILY_NAME::GC_10_3_7 => Self::CHIP_GFX1036,
             FAMILY_NAME::GC_11_5_0 => match rev {
                 0x01..0x40 => Self::CHIP_GFX1150,
                 0x40..0x50 => Self::CHIP_GFX1152,
@@ -320,19 +319,11 @@ impl ASIC_NAME {
 
     /// Number of SIMD units per CU
     pub fn num_simd_per_cu(&self) -> u8 {
-        if *self >= Self::CHIP_NAVI10 {
-            2
-        } else {
-            4
-        }
+        if *self >= Self::CHIP_NAVI10 { 2 } else { 4 }
     }
 
     pub fn cu_group(&self) -> u8 {
-        if *self >= Self::CHIP_NAVI10 {
-            2
-        } else {
-            1
-        }
+        if *self >= Self::CHIP_NAVI10 { 2 } else { 1 }
     }
 
     /// GCN L1 cache per CU, Byte
@@ -377,8 +368,7 @@ impl ASIC_NAME {
             | Self::CHIP_FIJI
             | Self::CHIP_POLARIS12
             | Self::CHIP_VEGAM => 128 * 1024,
-            Self::CHIP_REMBRANDT |
-            Self::CHIP_GFX1201 => 512 * 1024,
+            Self::CHIP_REMBRANDT | Self::CHIP_GFX1201 => 512 * 1024,
             _ => 256 * 1024,
         }
     }
@@ -397,15 +387,14 @@ impl ASIC_NAME {
     /// L3 cache (MALL, Infinity Cache) size per memory channel, MiB
     pub fn l3_cache_size_mb_per_channel(&self) -> u32 {
         match self {
-            Self::CHIP_NAVI21 |
-            Self::CHIP_NAVI22 => 8,
-            Self::CHIP_NAVI23 |
-            Self::CHIP_NAVI24 |
-            Self::CHIP_GFX1100 |
-            Self::CHIP_GFX1101 |
-            Self::CHIP_GFX1102 |
-            Self::CHIP_GFX1200 |
-            Self::CHIP_GFX1201 => 4,
+            Self::CHIP_NAVI21 | Self::CHIP_NAVI22 => 8,
+            Self::CHIP_NAVI23
+            | Self::CHIP_NAVI24
+            | Self::CHIP_GFX1100
+            | Self::CHIP_GFX1101
+            | Self::CHIP_GFX1102
+            | Self::CHIP_GFX1200
+            | Self::CHIP_GFX1201 => 4,
             Self::CHIP_GFX1151 => 2,
             _ => 0,
         }
@@ -442,11 +431,41 @@ impl ASIC_NAME {
             Self::CHIP_NAVI14 => "gfx1012",
             Self::CHIP_GFX1013 => "gfx1013",
             Self::CHIP_NAVI21 => "gfx1030",
-            Self::CHIP_NAVI22 => if llvm_major_ver >= 12 { "gfx1031" } else { "gfx1030" },
-            Self::CHIP_NAVI23 => if llvm_major_ver >= 12 { "gfx1032" } else { "gfx1030" },
-            Self::CHIP_VANGOGH => if llvm_major_ver >= 12 { "gfx1033" } else { "gfx1030" },
-            Self::CHIP_NAVI24 => if llvm_major_ver >= 13 { "gfx1034" } else { "gfx1030" },
-            Self::CHIP_REMBRANDT => if llvm_major_ver >= 13 { "gfx1035" } else { "gfx1030" },
+            Self::CHIP_NAVI22 => {
+                if llvm_major_ver >= 12 {
+                    "gfx1031"
+                } else {
+                    "gfx1030"
+                }
+            }
+            Self::CHIP_NAVI23 => {
+                if llvm_major_ver >= 12 {
+                    "gfx1032"
+                } else {
+                    "gfx1030"
+                }
+            }
+            Self::CHIP_VANGOGH => {
+                if llvm_major_ver >= 12 {
+                    "gfx1033"
+                } else {
+                    "gfx1030"
+                }
+            }
+            Self::CHIP_NAVI24 => {
+                if llvm_major_ver >= 13 {
+                    "gfx1034"
+                } else {
+                    "gfx1030"
+                }
+            }
+            Self::CHIP_REMBRANDT => {
+                if llvm_major_ver >= 13 {
+                    "gfx1035"
+                } else {
+                    "gfx1030"
+                }
+            }
             Self::CHIP_GFX1036 => "gfx1030",
             Self::CHIP_GFX1100 => "gfx1100",
             Self::CHIP_GFX1101 => "gfx1101",
@@ -461,29 +480,25 @@ impl ASIC_NAME {
     pub fn get_gfx_target_name(&self) -> &str {
         match self {
             Self::CHIP_TAHITI => "gfx600",
-            Self::CHIP_PITCAIRN |
-            Self::CHIP_VERDE => "gfx601",
-            Self::CHIP_OLAND |
-            Self::CHIP_HAINAN => "gfx602",
+            Self::CHIP_PITCAIRN | Self::CHIP_VERDE => "gfx601",
+            Self::CHIP_OLAND | Self::CHIP_HAINAN => "gfx602",
             Self::CHIP_BONAIRE => "gfx704",
             Self::CHIP_KABINI => "gfx703",
             Self::CHIP_KAVERI => "gfx700",
             Self::CHIP_HAWAII => "gfx701",
-            Self::CHIP_TONGA |
-            Self::CHIP_ICELAND => "gfx802",
+            Self::CHIP_TONGA | Self::CHIP_ICELAND => "gfx802",
             Self::CHIP_CARRIZO => "gfx801",
             Self::CHIP_FIJI => "gfx803",
             Self::CHIP_STONEY => "gfx810",
-            Self::CHIP_POLARIS10 |
-            Self::CHIP_POLARIS11 |
-            Self::CHIP_POLARIS12 |
-            Self::CHIP_VEGAM => "gfx803",
+            Self::CHIP_POLARIS10
+            | Self::CHIP_POLARIS11
+            | Self::CHIP_POLARIS12
+            | Self::CHIP_VEGAM => "gfx803",
             Self::CHIP_VEGA10 => "gfx900",
             Self::CHIP_RAVEN => "gfx902",
             Self::CHIP_VEGA12 => "gfx904",
             Self::CHIP_VEGA20 => "gfx906",
-            Self::CHIP_RAVEN2 |
-            Self::CHIP_RENOIR => "gfx909",
+            Self::CHIP_RAVEN2 | Self::CHIP_RENOIR => "gfx909",
             Self::CHIP_ARCTURUS => "gfx908",
             Self::CHIP_ALDEBARAN => "gfx90a",
             Self::CHIP_NAVI10 => "gfx1010",
@@ -500,8 +515,7 @@ impl ASIC_NAME {
             Self::CHIP_GFX1100 => "gfx1100",
             Self::CHIP_GFX1101 => "gfx1101",
             Self::CHIP_GFX1102 => "gfx1102",
-            Self::CHIP_GFX1103_R1 |
-            Self::CHIP_GFX1103_R2 => "gfx1103",
+            Self::CHIP_GFX1103_R1 | Self::CHIP_GFX1103_R2 => "gfx1103",
             _ => "",
         }
     }

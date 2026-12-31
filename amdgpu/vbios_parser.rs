@@ -1,7 +1,10 @@
-use core::mem::{size_of, MaybeUninit};
-use core::ptr;
-pub use crate::bindings::{atom_common_table_header, atom_rom_header_v2_2, atom_master_data_table_v2_1, atom_firmware_info_v3_4, atom_firmware_info_v3_5};
 use crate::AMDGPU::PPTable;
+pub use crate::bindings::{
+    atom_common_table_header, atom_firmware_info_v3_4, atom_firmware_info_v3_5,
+    atom_master_data_table_v2_1, atom_rom_header_v2_2,
+};
+use core::mem::{MaybeUninit, size_of};
+use core::ptr;
 
 // ref: drivers/gpu/drm/amd/amdgpu/amdgpu_bios.c
 // ref: drivers/gpu/drm/amd/amdgpu/atom.c
@@ -26,14 +29,20 @@ impl VbiosParser {
     }
 
     pub fn length(&self) -> usize {
-        let Some(length) = self.0.get(2) else { return 0 };
+        let Some(length) = self.0.get(2) else {
+            return 0;
+        };
 
         usize::from(*length) << 9
     }
 
     pub fn valid_vbios(&self) -> bool {
-        let Some(p) = self.0.get(..2) else { return false };
-        let Some(sig) = self.0.get(SIGNATURE_OFFSET..SIGNATURE_END) else { return false };
+        let Some(p) = self.0.get(..2) else {
+            return false;
+        };
+        let Some(sig) = self.0.get(SIGNATURE_OFFSET..SIGNATURE_END) else {
+            return false;
+        };
 
         p == VALID_VBIOS && sig == SIGNATURE
     }
@@ -52,7 +61,7 @@ impl VbiosParser {
         let mut skip_str = 0usize;
 
         for _i in 0..*str_num {
-            while let Some(s) = self.0.get(offset_str_start+skip_str) {
+            while let Some(s) = self.0.get(offset_str_start + skip_str) {
                 if *s != 0 {
                     skip_str += 1;
                 } else {
@@ -66,16 +75,16 @@ impl VbiosParser {
         // skip: 0x0D 0x0A
         skip_str += 2;
 
-        let offset = offset_str_start+skip_str;
-        let s = self.0.get(offset..offset+STRLEN_LONG)?;
+        let offset = offset_str_start + skip_str;
+        let s = self.0.get(offset..offset + STRLEN_LONG)?;
         let padding_pos = s.iter().rev().position(|&x| x != b' ')?;
-        let s = s.get(..STRLEN_LONG-padding_pos)?;
+        let s = s.get(..STRLEN_LONG - padding_pos)?;
 
         String::from_utf8(s.to_vec()).ok()
     }
 
     pub fn get_date(&self) -> Option<Vec<u8>> {
-        let rom = self.0.get(VBIOS_DATE_OFFSET..VBIOS_DATE_OFFSET+14)?;
+        let rom = self.0.get(VBIOS_DATE_OFFSET..VBIOS_DATE_OFFSET + 14)?;
 
         let mut date: [u8; 16] = [
             b'2', b'0', 0, 0, b'/', 0, 0, b'/', 0, 0, b' ', 0, 0, 0, 0, 0, // b'\0',
@@ -100,18 +109,15 @@ impl VbiosParser {
         unsafe {
             let mut s = MaybeUninit::<T>::zeroed();
 
-            ptr::copy_nonoverlapping(
-                bin.as_ptr(),
-                s.as_mut_ptr() as *mut u8,
-                size,
-            );
+            ptr::copy_nonoverlapping(bin.as_ptr(), s.as_mut_ptr() as *mut u8, size);
 
             s.assume_init()
         }
     }
 
     fn read_u16(&self, offset: usize) -> Option<u16> {
-        self.0.get(offset..offset+2)
+        self.0
+            .get(offset..offset + 2)
             .and_then(|r| r.try_into().ok())
             .map(|arr| u16::from_le_bytes(arr))
     }
@@ -123,10 +129,12 @@ impl VbiosParser {
     }
 
     pub fn read_header(&self, offset: usize) -> Option<atom_common_table_header> {
-        if offset == 0 { return None }
+        if offset == 0 {
+            return None;
+        }
 
         let size = size_of::<atom_common_table_header>();
-        let range = offset..offset+size;
+        let range = offset..offset + size;
 
         let h = self.0.get(range)?;
 
@@ -135,7 +143,7 @@ impl VbiosParser {
 
     fn read_table_unchecked_size<T>(&self, offset: usize) -> Option<T> {
         let size = self.get_size_from_header(offset)?;
-        let t = self.0.get(offset..offset+size)?;
+        let t = self.0.get(offset..offset + size)?;
 
         Some(Self::to_struct(t, size))
     }
@@ -143,9 +151,11 @@ impl VbiosParser {
     pub fn read_table<T>(&self, offset: usize) -> Option<T> {
         let size = self.get_size_from_header(offset)?;
 
-        if size != size_of::<T>() { return None }
+        if size != size_of::<T>() {
+            return None;
+        }
 
-        let t = self.0.get(offset..offset+size)?;
+        let t = self.0.get(offset..offset + size)?;
 
         Some(Self::to_struct(t, size))
     }
@@ -196,15 +206,14 @@ impl VbiosParser {
         data_table: &atom_master_data_table_v2_1,
     ) -> Option<&[u8]> {
         let offset = data_table.listOfdatatables.powerplayinfo as usize;
-        if offset == 0 { return None }
+        if offset == 0 {
+            return None;
+        }
 
         self.0.get(offset..)
     }
 
-    pub fn get_powerplay_table(
-        &self,
-        data_table: &atom_master_data_table_v2_1,
-    ) -> Option<PPTable> {
+    pub fn get_powerplay_table(&self, data_table: &atom_master_data_table_v2_1) -> Option<PPTable> {
         let bytes = self.get_powerplay_table_bytes(data_table)?;
 
         PPTable::decode(bytes).ok()

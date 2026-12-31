@@ -2,7 +2,9 @@ use libdrm_amdgpu_sys::*;
 use std::fs::File;
 
 fn info(libdrm_amdgpu: &LibDrmAmdgpu, pci_bus: &PCI::BUS_INFO) {
-    let Ok(device_path) = pci_bus.get_drm_render_path() else { return };
+    let Ok(device_path) = pci_bus.get_drm_render_path() else {
+        return;
+    };
     let f = File::open(device_path).unwrap();
     let (amdgpu_dev, _major, _minor) = libdrm_amdgpu.init_device_handle_with_fd(f).unwrap();
 
@@ -13,7 +15,10 @@ fn info(libdrm_amdgpu: &LibDrmAmdgpu, pci_bus: &PCI::BUS_INFO) {
     if let Ok(ext_info) = amdgpu_dev.device_info() {
         use AMDGPU::GPU_INFO;
 
-        println!("Marketing Name: [{}]", ext_info.find_device_name_or_default());
+        println!(
+            "Marketing Name: [{}]",
+            ext_info.find_device_name_or_default()
+        );
         // println!("\n{ext_info:#X?}\n");
         let gpu_type = if ext_info.is_apu() { "APU" } else { "dGPU" };
         let asic = ext_info.get_asic_name();
@@ -39,7 +44,10 @@ fn info(libdrm_amdgpu: &LibDrmAmdgpu, pci_bus: &PCI::BUS_INFO) {
 
         println!();
         println!("Shader Engine (SE):\t\t{:3}", ext_info.max_se());
-        println!("Shader Array (SA/SH) per SE:\t{:3}", ext_info.max_sa_per_se());
+        println!(
+            "Shader Array (SA/SH) per SE:\t{:3}",
+            ext_info.max_sa_per_se()
+        );
         if max_good_cu_per_sa != min_good_cu_per_sa {
             println!("CU per SA[0]:\t\t\t{:3}", max_good_cu_per_sa);
             println!("CU per SA[1]:\t\t\t{:3}", min_good_cu_per_sa);
@@ -65,7 +73,10 @@ fn info(libdrm_amdgpu: &LibDrmAmdgpu, pci_bus: &PCI::BUS_INFO) {
         println!("Peak Memory BW:\t\t{} GB/s", ext_info.peak_memory_bw_gb());
 
         println!();
-        println!("L1cache (per CU):\t{:4} KiB", ext_info.get_l1_cache_size() >> 10);
+        println!(
+            "L1cache (per CU):\t{:4} KiB",
+            ext_info.get_l1_cache_size() >> 10
+        );
         if 0 < ext_info.sqc_data_cache_size {
             println!("SQC Data Cache:\t\t{:4} KiB", ext_info.sqc_data_cache_size);
         }
@@ -107,7 +118,11 @@ fn info(libdrm_amdgpu: &LibDrmAmdgpu, pci_bus: &PCI::BUS_INFO) {
             usage = info.gtt.heap_usage >> 20,
             total = info.gtt.total_heap_size >> 20,
         );
-        let re_bar = if info.check_resizable_bar() { "Enabled" } else { "Disabled" };
+        let re_bar = if info.check_resizable_bar() {
+            "Enabled"
+        } else {
+            "Disabled"
+        };
         println!("ResizableBAR:\t\t\t{re_bar}");
 
         if let Ok(moved) = amdgpu_dev.num_bytes_moved() {
@@ -129,11 +144,14 @@ fn info(libdrm_amdgpu: &LibDrmAmdgpu, pci_bus: &PCI::BUS_INFO) {
         if let Ok(ras) = amdgpu_dev.ras_enabled_features() {
             use AMDGPU::RasBlock;
 
-            println!("ECC Memory: {}", if ras.is_supported(RasBlock::UMC) {
-                "supported"
-            } else {
-                "not supported"
-            });
+            println!(
+                "ECC Memory: {}",
+                if ras.is_supported(RasBlock::UMC) {
+                    "supported"
+                } else {
+                    "not supported"
+                }
+            );
         }
     }
 
@@ -252,33 +270,31 @@ fn info(libdrm_amdgpu: &LibDrmAmdgpu, pci_bus: &PCI::BUS_INFO) {
         }
     }
 
-    match amdgpu_dev.get_min_max_link_info_from_dpm() { Some([min, max]) => {
-        println!(
-            "PCIe Link Speed     (DPM)    : Gen{}x{} - Gen{}x{}",
-            min.r#gen,
-            min.width,
-            max.r#gen,
-            max.width,
-        );
-
-        if let Some(max_gpu_link) = amdgpu_dev.get_max_gpu_link() {
+    match amdgpu_dev.get_min_max_link_info_from_dpm() {
+        Some([min, max]) => {
             println!(
-                "PCIe Link Speed (GPU, Max)   : Gen{}x{}",
-                max_gpu_link.r#gen,
-                max_gpu_link.width,
+                "PCIe Link Speed     (DPM)    : Gen{}x{} - Gen{}x{}",
+                min.r#gen, min.width, max.r#gen, max.width,
             );
-        }
 
-        if let Some(max_system_link) = amdgpu_dev.get_max_system_link() {
-            println!(
-                "PCIe Link Speed (System, Max): Gen{}x{}",
-                max_system_link.r#gen,
-                max_system_link.width,
-            );
+            if let Some(max_gpu_link) = amdgpu_dev.get_max_gpu_link() {
+                println!(
+                    "PCIe Link Speed (GPU, Max)   : Gen{}x{}",
+                    max_gpu_link.r#gen, max_gpu_link.width,
+                );
+            }
+
+            if let Some(max_system_link) = amdgpu_dev.get_max_system_link() {
+                println!(
+                    "PCIe Link Speed (System, Max): Gen{}x{}",
+                    max_system_link.r#gen, max_system_link.width,
+                );
+            }
         }
-    } _ => {
-        println!("PCIe Link Speed     (DPM)    : None");
-    }}
+        _ => {
+            println!("PCIe Link Speed     (DPM)    : None");
+        }
+    }
 
     if let Ok(vbios) = amdgpu_dev.get_vbios_info() {
         println!("\nVBIOS info:");
@@ -288,11 +304,11 @@ fn info(libdrm_amdgpu: &LibDrmAmdgpu, pci_bus: &PCI::BUS_INFO) {
         println!("date: [{}]", vbios.date);
     }
 
-/*
-    if let Ok(vce_clock) = amdgpu_dev.vce_clock_info() {
-        println!("\n{vce_clock:#?}");
-    }
-*/
+    /*
+        if let Ok(vce_clock) = amdgpu_dev.vce_clock_info() {
+            println!("\n{vce_clock:#?}");
+        }
+    */
 
     {
         use AMDGPU::SENSOR_INFO::*;
@@ -315,11 +331,14 @@ fn info(libdrm_amdgpu: &LibDrmAmdgpu, pci_bus: &PCI::BUS_INFO) {
         println!("\nSensors:");
 
         for s in &sensors {
-            match amdgpu_dev.sensor_info(*s) { Ok(val) => {
-                println!("{s:?}: {val}");
-            } _ => {
-                println!("{s:?}: not supported");
-            }}
+            match amdgpu_dev.sensor_info(*s) {
+                Ok(val) => {
+                    println!("{s:?}: {val}");
+                }
+                _ => {
+                    println!("{s:?}: not supported");
+                }
+            }
         }
     }
 
@@ -343,13 +362,12 @@ fn info(libdrm_amdgpu: &LibDrmAmdgpu, pci_bus: &PCI::BUS_INFO) {
             println!("power_dpm_force_performance_level: {level:?}");
         }
 
-        use AMDGPU::{RasErrorCount, RasBlock};
+        use AMDGPU::{RasBlock, RasErrorCount};
 
         if let Ok(cnt) = RasErrorCount::get_from_sysfs_with_ras_block(&sysfs, RasBlock::UMC) {
             println!(
                 "Memory Error Count: uncorrected {}, corrected {}",
-                cnt.uncorrected,
-                cnt.corrected,
+                cnt.uncorrected, cnt.corrected,
             );
         }
     }
@@ -359,8 +377,16 @@ fn info(libdrm_amdgpu: &LibDrmAmdgpu, pci_bus: &PCI::BUS_INFO) {
 
         use AMDGPU::{HwmonTemp, HwmonTempType, PowerCap};
         if let Some(power_cap) = PowerCap::from_hwmon_path(&hwmon) {
-            let PowerCap { type_, current, default, min, max } = power_cap;
-            println!("PowerCap ({type_}): {current} W (Current), {default} W (Default), {min}-{max} W (Range)");
+            let PowerCap {
+                type_,
+                current,
+                default,
+                min,
+                max,
+            } = power_cap;
+            println!(
+                "PowerCap ({type_}): {current} W (Current), {default} W (Default), {min}-{max} W (Range)"
+            );
         }
         if let Some(edge_temp) = HwmonTemp::from_hwmon_path(&hwmon, HwmonTempType::Edge) {
             println!("{edge_temp:?}");

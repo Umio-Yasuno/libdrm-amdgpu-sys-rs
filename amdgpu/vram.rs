@@ -1,17 +1,9 @@
 use crate::*;
 
 use bindings::{
-    AMDGPU_VRAM_TYPE_DDR2,
-    AMDGPU_VRAM_TYPE_DDR3,
-    AMDGPU_VRAM_TYPE_DDR4,
-    AMDGPU_VRAM_TYPE_DDR5,
-    AMDGPU_VRAM_TYPE_GDDR1,
-    AMDGPU_VRAM_TYPE_GDDR3,
-    AMDGPU_VRAM_TYPE_GDDR4,
-    AMDGPU_VRAM_TYPE_GDDR5,
-    AMDGPU_VRAM_TYPE_GDDR6,
-    AMDGPU_VRAM_TYPE_HBM,
-    AMDGPU_VRAM_TYPE_UNKNOWN,
+    AMDGPU_VRAM_TYPE_DDR2, AMDGPU_VRAM_TYPE_DDR3, AMDGPU_VRAM_TYPE_DDR4, AMDGPU_VRAM_TYPE_DDR5,
+    AMDGPU_VRAM_TYPE_GDDR1, AMDGPU_VRAM_TYPE_GDDR3, AMDGPU_VRAM_TYPE_GDDR4, AMDGPU_VRAM_TYPE_GDDR5,
+    AMDGPU_VRAM_TYPE_GDDR6, AMDGPU_VRAM_TYPE_HBM, AMDGPU_VRAM_TYPE_UNKNOWN,
 };
 
 const AMDGPU_VRAM_TYPE_LPDDR4: u32 = 11;
@@ -80,21 +72,14 @@ impl VRAM_TYPE {
 
     pub fn bit_width_per_channel(&self) -> u32 {
         match self {
-            Self::DDR2 |
-            Self::DDR3 |
-            Self::DDR4 |
-            Self::DDR5 => 64,
+            Self::DDR2 | Self::DDR3 | Self::DDR4 | Self::DDR5 => 64,
             /*
-                The AMDGPU drivers always calculate the width per memory channel on APU as 64-bit.  
+                The AMDGPU drivers always calculate the width per memory channel on APU as 64-bit.
                 https://gitlab.freedesktop.org/drm/amd/-/issues/2468
             */
-            Self::LPDDR4 |
-            Self::LPDDR5 => 64,
+            Self::LPDDR4 | Self::LPDDR5 => 64,
             Self::HBM => 128,
-            Self::GDDR1 |
-            Self::GDDR3 |
-            Self::GDDR4 |
-            Self::GDDR5 => 32,
+            Self::GDDR1 | Self::GDDR3 | Self::GDDR4 | Self::GDDR5 => 32,
             Self::GDDR6 => 16,
             Self::UNKNOWN => 1,
         }

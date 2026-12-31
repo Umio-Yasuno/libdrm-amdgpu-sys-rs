@@ -1,8 +1,8 @@
-use crate::{bindings, query_error, LibDrm};
+use crate::{LibDrm, bindings, query_error};
 use core::ptr::addr_of;
 
-pub use bindings::drmModeObjectPropertiesPtr;
 use crate::drmModeProperty;
+pub use bindings::drmModeObjectPropertiesPtr;
 
 pub struct drmModeObjectProperties {
     pub(crate) ptr: drmModeObjectPropertiesPtr,
@@ -52,22 +52,20 @@ impl LibDrm {
 
         Ok(())
     }
-
 }
 
 impl drmModeObjectProperties {
     #[cfg(feature = "link_drm")]
     pub fn get(fd: i32, object_id: u32, object_type: u32) -> Option<Self> {
-        let obj_ptr = unsafe { bindings::drmModeObjectGetProperties(
-            fd,
-            object_id,
-            object_type,
-        ) };
+        let obj_ptr = unsafe { bindings::drmModeObjectGetProperties(fd, object_id, object_type) };
 
         if obj_ptr.is_null() {
             None
         } else {
-            Some(Self { ptr: obj_ptr, lib: LibDrm::new().unwrap() })
+            Some(Self {
+                ptr: obj_ptr,
+                lib: LibDrm::new().unwrap(),
+            })
         }
     }
 
@@ -79,13 +77,9 @@ impl drmModeObjectProperties {
         property_id: u32,
         value: u64,
     ) -> Result<(), i32> {
-        let r = unsafe { bindings::drmModeObjectSetProperty(
-            fd,
-            object_id,
-            object_type,
-            property_id,
-            value,
-        ) };
+        let r = unsafe {
+            bindings::drmModeObjectSetProperty(fd, object_id, object_type, property_id, value)
+        };
 
         query_error!(r);
 
@@ -104,11 +98,15 @@ impl drmModeObjectProperties {
         let props = unsafe { std::slice::from_raw_parts(props_ptr, count) };
         let values = unsafe { std::slice::from_raw_parts(values_ptr, count) };
 
-        props.iter().zip(values.iter()).filter_map(|(prop_id, value)| {
-            let prop = self.lib.get_drm_mode_property(fd, *prop_id)?;
+        props
+            .iter()
+            .zip(values.iter())
+            .filter_map(|(prop_id, value)| {
+                let prop = self.lib.get_drm_mode_property(fd, *prop_id)?;
 
-            Some((prop, *value))
-        }).collect()
+                Some((prop, *value))
+            })
+            .collect()
     }
 }
 
@@ -119,6 +117,8 @@ impl Drop for drmModeObjectProperties {
         #[cfg(feature = "dynamic_loading")]
         let func = self.lib.libdrm.drmModeFreeObjectProperties;
 
-	    unsafe { func(self.ptr); }
+        unsafe {
+            func(self.ptr);
+        }
     }
 }

@@ -1,7 +1,7 @@
-use crate::{bindings, LibDrm};
+use crate::{LibDrm, bindings};
 use core::ptr::addr_of;
 
-pub use bindings::{drmModePropertyPtr, drm_mode_property_enum};
+pub use bindings::{drm_mode_property_enum, drmModePropertyPtr};
 
 #[allow(dead_code)]
 pub struct drmModeProperty {
@@ -21,7 +21,10 @@ impl LibDrm {
         if prop_ptr.is_null() {
             None
         } else {
-            Some(drmModeProperty { ptr: prop_ptr, lib: self.clone() })
+            Some(drmModeProperty {
+                ptr: prop_ptr,
+                lib: self.clone(),
+            })
         }
     }
 }
@@ -29,15 +32,15 @@ impl LibDrm {
 impl drmModeProperty {
     #[cfg(feature = "link_drm")]
     pub fn get(fd: i32, property_id: u32) -> Option<Self> {
-        let prop_ptr = unsafe { bindings::drmModeGetProperty(
-            fd,
-            property_id,
-        ) };
+        let prop_ptr = unsafe { bindings::drmModeGetProperty(fd, property_id) };
 
         if prop_ptr.is_null() {
             None
         } else {
-            Some(Self { ptr: prop_ptr, lib: LibDrm::new().unwrap() })
+            Some(Self {
+                ptr: prop_ptr,
+                lib: LibDrm::new().unwrap(),
+            })
         }
     }
 
@@ -57,7 +60,8 @@ impl drmModeProperty {
 
     pub fn property_type(&self) -> drmModePropType {
         let flags = self.flags();
-        let type_ = flags & (bindings::DRM_MODE_PROP_LEGACY_TYPE | bindings::DRM_MODE_PROP_EXTENDED_TYPE);
+        let type_ =
+            flags & (bindings::DRM_MODE_PROP_LEGACY_TYPE | bindings::DRM_MODE_PROP_EXTENDED_TYPE);
 
         drmModePropType::from(type_)
     }
@@ -118,7 +122,9 @@ impl Drop for drmModeProperty {
         #[cfg(feature = "dynamic_loading")]
         let func = self.lib.libdrm.drmModeFreeProperty;
 
-	    unsafe { func(self.ptr); }
+        unsafe {
+            func(self.ptr);
+        }
     }
 }
 
@@ -126,15 +132,9 @@ pub(crate) const DRM_MODE_PROP_OBJECT: u32 = 1 << 6;
 pub(crate) const DRM_MODE_PROP_SIGNED_RANGE: u32 = 2 << 6;
 
 use bindings::{
-    DRM_MODE_PROP_PENDING,
-    DRM_MODE_PROP_RANGE,
-    DRM_MODE_PROP_IMMUTABLE,
-    DRM_MODE_PROP_ENUM,
-    DRM_MODE_PROP_BLOB,
-    DRM_MODE_PROP_BITMASK,
-    DRM_MODE_PROP_LEGACY_TYPE,
-    DRM_MODE_PROP_EXTENDED_TYPE,
-    DRM_MODE_PROP_ATOMIC,
+    DRM_MODE_PROP_ATOMIC, DRM_MODE_PROP_BITMASK, DRM_MODE_PROP_BLOB, DRM_MODE_PROP_ENUM,
+    DRM_MODE_PROP_EXTENDED_TYPE, DRM_MODE_PROP_IMMUTABLE, DRM_MODE_PROP_LEGACY_TYPE,
+    DRM_MODE_PROP_PENDING, DRM_MODE_PROP_RANGE,
 };
 
 #[derive(Debug, Clone, Copy, Eq, PartialEq, PartialOrd)]

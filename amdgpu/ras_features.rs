@@ -1,6 +1,6 @@
 use std::fmt;
-use std::path::PathBuf;
 use std::io;
+use std::path::PathBuf;
 
 #[derive(Debug, Clone, Copy)]
 pub struct RasEnabledFeatures(u64);
@@ -31,20 +31,11 @@ impl DeviceHandle {
 }
 
 use crate::bindings::{
-    AMDGPU_INFO_RAS_ENABLED_UMC,
-    AMDGPU_INFO_RAS_ENABLED_SDMA,
-    AMDGPU_INFO_RAS_ENABLED_GFX,
-    AMDGPU_INFO_RAS_ENABLED_MMHUB,
-    AMDGPU_INFO_RAS_ENABLED_ATHUB,
-    AMDGPU_INFO_RAS_ENABLED_PCIE,
-    AMDGPU_INFO_RAS_ENABLED_HDP,
-    AMDGPU_INFO_RAS_ENABLED_XGMI,
-    AMDGPU_INFO_RAS_ENABLED_DF,
-    AMDGPU_INFO_RAS_ENABLED_SMN,
-    AMDGPU_INFO_RAS_ENABLED_SEM,
-    AMDGPU_INFO_RAS_ENABLED_MP0,
-    AMDGPU_INFO_RAS_ENABLED_MP1,
-    AMDGPU_INFO_RAS_ENABLED_FUSE,
+    AMDGPU_INFO_RAS_ENABLED_ATHUB, AMDGPU_INFO_RAS_ENABLED_DF, AMDGPU_INFO_RAS_ENABLED_FUSE,
+    AMDGPU_INFO_RAS_ENABLED_GFX, AMDGPU_INFO_RAS_ENABLED_HDP, AMDGPU_INFO_RAS_ENABLED_MMHUB,
+    AMDGPU_INFO_RAS_ENABLED_MP0, AMDGPU_INFO_RAS_ENABLED_MP1, AMDGPU_INFO_RAS_ENABLED_PCIE,
+    AMDGPU_INFO_RAS_ENABLED_SDMA, AMDGPU_INFO_RAS_ENABLED_SEM, AMDGPU_INFO_RAS_ENABLED_SMN,
+    AMDGPU_INFO_RAS_ENABLED_UMC, AMDGPU_INFO_RAS_ENABLED_XGMI,
 };
 
 #[derive(Debug, Clone, Copy)]
@@ -107,7 +98,10 @@ impl RasErrorCount {
     ) -> io::Result<Self> {
         let s = {
             let pre = ras_block.to_sysfs_name_prefix();
-            let path = sysfs_path.into().join("ras").join(format!("{pre}_err_count"));
+            let path = sysfs_path
+                .into()
+                .join("ras")
+                .join(format!("{pre}_err_count"));
 
             std::fs::read_to_string(path)?
         };
@@ -117,12 +111,14 @@ impl RasErrorCount {
         let [ue, ce] = [lines.next(), lines.next()].map(|line| -> io::Result<u64> {
             const PRE: usize = "ue: ".len();
 
-            line
-                .and_then(|l| l.get(PRE..))
+            line.and_then(|l| l.get(PRE..))
                 .and_then(|s| s.parse().ok())
                 .ok_or(io::Error::other("Parse Error"))
         });
 
-        Ok(Self { uncorrected: ue?, corrected: ce? })
+        Ok(Self {
+            uncorrected: ue?,
+            corrected: ce?,
+        })
     }
 }

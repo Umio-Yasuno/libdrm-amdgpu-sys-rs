@@ -3,7 +3,9 @@ use std::fs::File;
 use std::os::fd::AsFd;
 
 fn info(pci_bus: &PCI::BUS_INFO) {
-    let Ok(device_path) = pci_bus.get_drm_render_path() else { return };
+    let Ok(device_path) = pci_bus.get_drm_render_path() else {
+        return;
+    };
     let f = File::open(device_path).unwrap();
     let f = f.as_fd();
 
@@ -14,7 +16,10 @@ fn info(pci_bus: &PCI::BUS_INFO) {
     if let Ok(ext_info) = unsafe { AMDGPU::ioctl_device_info(&f) } {
         use AMDGPU::GPU_INFO;
 
-        println!("Marketing Name: [{}]", ext_info.find_device_name_or_default());
+        println!(
+            "Marketing Name: [{}]",
+            ext_info.find_device_name_or_default()
+        );
         // println!("\n{ext_info:#X?}\n");
         let gpu_type = if ext_info.is_apu() { "APU" } else { "dGPU" };
         let asic = ext_info.get_asic_name();
@@ -40,7 +45,10 @@ fn info(pci_bus: &PCI::BUS_INFO) {
 
         println!();
         println!("Shader Engine (SE):\t\t{:3}", ext_info.max_se());
-        println!("Shader Array (SA/SH) per SE:\t{:3}", ext_info.max_sa_per_se());
+        println!(
+            "Shader Array (SA/SH) per SE:\t{:3}",
+            ext_info.max_sa_per_se()
+        );
         if max_good_cu_per_sa != min_good_cu_per_sa {
             println!("CU per SA[0]:\t\t\t{:3}", max_good_cu_per_sa);
             println!("CU per SA[1]:\t\t\t{:3}", min_good_cu_per_sa);
@@ -58,7 +66,10 @@ fn info(pci_bus: &PCI::BUS_INFO) {
         println!("Peak Memory BW:\t\t{} GB/s", ext_info.peak_memory_bw_gb());
 
         println!();
-        println!("L1cache (per CU):\t{:4} KiB", ext_info.get_l1_cache_size() >> 10);
+        println!(
+            "L1cache (per CU):\t{:4} KiB",
+            ext_info.get_l1_cache_size() >> 10
+        );
         if 0 < ext_info.sqc_data_cache_size {
             println!("SQC Data Cache:\t\t{:4} KiB", ext_info.sqc_data_cache_size);
         }
@@ -100,7 +111,11 @@ fn info(pci_bus: &PCI::BUS_INFO) {
             usage = info.gtt.heap_usage >> 20,
             total = info.gtt.total_heap_size >> 20,
         );
-        let re_bar = if info.check_resizable_bar() { "Enabled" } else { "Disabled" };
+        let re_bar = if info.check_resizable_bar() {
+            "Enabled"
+        } else {
+            "Disabled"
+        };
         println!("ResizableBAR:\t\t\t{re_bar}");
     }
 
@@ -123,11 +138,14 @@ fn info(pci_bus: &PCI::BUS_INFO) {
     if let Ok(ras) = unsafe { AMDGPU::ioctl_ras_enabled_features(&f) } {
         use AMDGPU::RasBlock;
 
-        println!("ECC Memory: {}", if ras.is_supported(RasBlock::UMC) {
-            "supported"
-        } else {
-            "not supported"
-        });
+        println!(
+            "ECC Memory: {}",
+            if ras.is_supported(RasBlock::UMC) {
+                "supported"
+            } else {
+                "not supported"
+            }
+        );
     }
 
     {
@@ -234,7 +252,6 @@ fn info(pci_bus: &PCI::BUS_INFO) {
         }
     }
 
-
     if let Ok(vbios) = unsafe { AMDGPU::ioctl_vbios_info(&f) } {
         println!("\nVBIOS info:");
         println!("name: [{}]", vbios.name);
@@ -265,11 +282,14 @@ fn info(pci_bus: &PCI::BUS_INFO) {
         println!("\nSensors:");
 
         for s in &sensors {
-            match unsafe { AMDGPU::ioctl_sensor_info(&f, *s) } { Ok(val) => {
-                println!("{s:?}: {val}");
-            } _ => {
-                println!("{s:?}: not supported");
-            }}
+            match unsafe { AMDGPU::ioctl_sensor_info(&f, *s) } {
+                Ok(val) => {
+                    println!("{s:?}: {val}");
+                }
+                _ => {
+                    println!("{s:?}: not supported");
+                }
+            }
         }
     }
 

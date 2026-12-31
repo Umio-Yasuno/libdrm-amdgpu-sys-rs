@@ -3,7 +3,11 @@ fn build() {
     use std::path::PathBuf;
 
     let config: Vec<String> = if let Ok(s) = std::env::var("BUILDTIME_BINDGEN_LIBDRM_PATH") {
-        vec![format!("-I{s}"), format!("-I{s}/include/drm/"), format!("-I{s}/amdgpu/")]
+        vec![
+            format!("-I{s}"),
+            format!("-I{s}/include/drm/"),
+            format!("-I{s}/amdgpu/"),
+        ]
     } else {
         let config = pkg_config::Config::new()
             .probe("libdrm")
@@ -191,7 +195,9 @@ fn convert_amdgpu_ids() {
     let mut s = String::from("pub const AMDGPU_IDS: &[(u32, u32, &str)] = &[\n");
 
     for line in AMDGPU_IDS.lines() {
-        if line.starts_with('#') { continue }
+        if line.starts_with('#') {
+            continue;
+        }
 
         let mut split = line.split(",\t");
 
@@ -207,7 +213,9 @@ fn convert_amdgpu_ids() {
 
 fn main() {
     #[cfg(all(feature = "link_drm", feature = "dynamic_loading"))]
-    compile_error!("feature \"link_drm\" and feature \"dynamic_loading\" cannot be enabled at the same time");
+    compile_error!(
+        "feature \"link_drm\" and feature \"dynamic_loading\" cannot be enabled at the same time"
+    );
 
     #[cfg(feature = "link_drm")]
     println!("cargo:rustc-link-lib=drm");

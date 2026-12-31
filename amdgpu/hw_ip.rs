@@ -23,10 +23,7 @@ impl DeviceHandle {
         })
     }
 
-    pub fn query_hw_ip_count(
-        &self,
-        type_: HW_IP_TYPE,
-    ) -> Result<u32, i32> {
+    pub fn query_hw_ip_count(&self, type_: HW_IP_TYPE) -> Result<u32, i32> {
         #[cfg(not(feature = "dynamic_loading"))]
         let func = bindings::amdgpu_query_hw_ip_count;
         #[cfg(feature = "dynamic_loading")]

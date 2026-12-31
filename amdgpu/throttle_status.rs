@@ -212,41 +212,39 @@ impl fmt::Display for ThrottlerType {
 impl From<&ThrottlerBit> for ThrottlerType {
     fn from(thr: &ThrottlerBit) -> Self {
         match thr {
-            ThrottlerBit::PPT0 |
-            ThrottlerBit::PPT1 |
-            ThrottlerBit::PPT2 |
-            ThrottlerBit::PPT3 |
-            ThrottlerBit::SPL |
-            ThrottlerBit::FPPT |
-            ThrottlerBit::SPPT |
-            ThrottlerBit::SPPT_APU => Self::Power,
-            ThrottlerBit::TDC_GFX |
-            ThrottlerBit::TDC_SOC |
-            ThrottlerBit::TDC_MEM |
-            ThrottlerBit::TDC_VDD |
-            ThrottlerBit::TDC_CVIP |
-            ThrottlerBit::EDC_CPU |
-            ThrottlerBit::EDC_GFX |
-            ThrottlerBit::APCC => Self::Current,
-            ThrottlerBit::TEMP_GPU |
-            ThrottlerBit::TEMP_CORE |
-            ThrottlerBit::TEMP_MEM |
-            ThrottlerBit::TEMP_EDGE |
-            ThrottlerBit::TEMP_HOTSPOT |
-            ThrottlerBit::TEMP_SOC |
-            ThrottlerBit::TEMP_VR_GFX |
-            ThrottlerBit::TEMP_VR_SOC |
-            ThrottlerBit::TEMP_VR_MEM0 |
-            ThrottlerBit::TEMP_VR_MEM1 |
-            ThrottlerBit::TEMP_LIQUID0 |
-            ThrottlerBit::TEMP_LIQUID1 |
-            ThrottlerBit::VRHOT0 |
-            ThrottlerBit::VRHOT1 |
-            ThrottlerBit::PROCHOT_CPU |
-            ThrottlerBit::PROCHOT_GPU => Self::Temperature,
-            ThrottlerBit::PPM |
-            ThrottlerBit::FIT |
-            ThrottlerBit::Unknown => Self::Other,
+            ThrottlerBit::PPT0
+            | ThrottlerBit::PPT1
+            | ThrottlerBit::PPT2
+            | ThrottlerBit::PPT3
+            | ThrottlerBit::SPL
+            | ThrottlerBit::FPPT
+            | ThrottlerBit::SPPT
+            | ThrottlerBit::SPPT_APU => Self::Power,
+            ThrottlerBit::TDC_GFX
+            | ThrottlerBit::TDC_SOC
+            | ThrottlerBit::TDC_MEM
+            | ThrottlerBit::TDC_VDD
+            | ThrottlerBit::TDC_CVIP
+            | ThrottlerBit::EDC_CPU
+            | ThrottlerBit::EDC_GFX
+            | ThrottlerBit::APCC => Self::Current,
+            ThrottlerBit::TEMP_GPU
+            | ThrottlerBit::TEMP_CORE
+            | ThrottlerBit::TEMP_MEM
+            | ThrottlerBit::TEMP_EDGE
+            | ThrottlerBit::TEMP_HOTSPOT
+            | ThrottlerBit::TEMP_SOC
+            | ThrottlerBit::TEMP_VR_GFX
+            | ThrottlerBit::TEMP_VR_SOC
+            | ThrottlerBit::TEMP_VR_MEM0
+            | ThrottlerBit::TEMP_VR_MEM1
+            | ThrottlerBit::TEMP_LIQUID0
+            | ThrottlerBit::TEMP_LIQUID1
+            | ThrottlerBit::VRHOT0
+            | ThrottlerBit::VRHOT1
+            | ThrottlerBit::PROCHOT_CPU
+            | ThrottlerBit::PROCHOT_GPU => Self::Temperature,
+            ThrottlerBit::PPM | ThrottlerBit::FIT | ThrottlerBit::Unknown => Self::Other,
         }
     }
 }

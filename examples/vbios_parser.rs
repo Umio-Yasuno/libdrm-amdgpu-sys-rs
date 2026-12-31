@@ -1,5 +1,5 @@
-use libdrm_amdgpu_sys::*;
 use AMDGPU::VBIOS::VbiosParser;
+use libdrm_amdgpu_sys::*;
 use std::fs::File;
 
 fn main() {
@@ -8,7 +8,9 @@ fn main() {
     let f = File::open(device_path).unwrap();
     let (amdgpu_dev, _, _) = libdrm_amdgpu.init_device_handle_with_fd(f).unwrap();
 
-    let Ok(vbios_image) = amdgpu_dev.get_vbios_image() else { return };
+    let Ok(vbios_image) = amdgpu_dev.get_vbios_image() else {
+        return;
+    };
 
     let vbios_parser = VbiosParser::new(vbios_image);
 
@@ -30,13 +32,15 @@ fn main() {
         println!("{h:#?}");
         match (h.format_revision, h.content_revision) {
             (3, 5) => {
-                let firmware_info = vbios_parser.get_atom_firmware_info_v3_5(&data_table).unwrap();
+                let firmware_info = vbios_parser
+                    .get_atom_firmware_info_v3_5(&data_table)
+                    .unwrap();
                 println!("firmwareinfo: {firmware_info:#?}");
-            },
+            }
             _ => {
                 let firmware_info = vbios_parser.get_atom_firmware_info(&data_table).unwrap();
                 println!("firmwareinfo: {firmware_info:#?}");
-            },
+            }
         }
     }
 }

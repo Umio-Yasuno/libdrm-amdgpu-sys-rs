@@ -54,7 +54,7 @@ impl LINK {
                 // "0: 2.5GT/s"
                 let Some(pos) = tmp.find(' ') else { continue };
                 r#gen = {
-                    let tmp = match tmp.get(pos+1..)? {
+                    let tmp = match tmp.get(pos + 1..)? {
                         "2.5GT/s" => 1,
                         "5.0GT/s" => 2,
                         "8.0GT/s" => 3,
@@ -72,13 +72,18 @@ impl LINK {
             if tmp.starts_with('x') {
                 // "x8 ", "x16 * "
                 let tmp = tmp.trim_start_matches('x');
-                let Some(space_pos) = tmp.find(' ') else { continue };
+                let Some(space_pos) = tmp.find(' ') else {
+                    continue;
+                };
                 width = tmp.get(..space_pos)?.parse().ok();
                 continue;
             }
         }
 
-        Some(Self { r#gen: r#gen?, width: width? })
+        Some(Self {
+            r#gen: r#gen?,
+            width: width?,
+        })
     }
 
     pub fn get_min_max_link_info_from_dpm<P: Into<PathBuf>>(sysfs_path: P) -> Option<[LINK; 2]> {

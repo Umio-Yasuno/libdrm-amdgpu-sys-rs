@@ -1,5 +1,5 @@
+use AMDGPU::{HwId, IpHwId};
 use libdrm_amdgpu_sys::*;
-use AMDGPU::{IpHwId, HwId};
 use std::fs::File;
 
 fn main() {
@@ -9,10 +9,15 @@ fn main() {
     let (amdgpu_dev, _, _) = libdrm_amdgpu.init_device_handle_with_fd(f).unwrap();
 
     let sysfs = amdgpu_dev.get_sysfs_path().unwrap();
-    let smu = IpHwId::get_from_die_id_sysfs(HwId::MP1, &sysfs.join("ip_discovery/die/0/")).ok().and_then(|smu| smu.instances.get(0).map(|v| v.clone()));
+    let smu = IpHwId::get_from_die_id_sysfs(HwId::MP1, &sysfs.join("ip_discovery/die/0/"))
+        .ok()
+        .and_then(|smu| smu.instances.get(0).map(|v| v.clone()));
 
     if let Some(smu) = &smu {
-        println!("SMU (MP1) version: {}.{}.{}", smu.major, smu.minor, smu.revision);
+        println!(
+            "SMU (MP1) version: {}.{}.{}",
+            smu.major, smu.minor, smu.revision
+        );
     }
 
     let pp_table_bytes_sysfs = std::fs::read(&sysfs.join("pp_table")).ok();
@@ -23,7 +28,11 @@ fn main() {
         let rom_header = vbios_parser.get_atom_rom_header()?;
         let data_table = vbios_parser.get_atom_data_table(&rom_header)?;
 
-        Some(vbios_parser.get_powerplay_table_bytes(&data_table)?.to_vec())
+        Some(
+            vbios_parser
+                .get_powerplay_table_bytes(&data_table)?
+                .to_vec(),
+        )
     });
 
     for (bytes, src) in [

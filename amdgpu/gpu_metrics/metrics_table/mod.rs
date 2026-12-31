@@ -4,39 +4,33 @@ mod v1;
 mod v1_4_5;
 mod v2_v3;
 
+use crate::AMDGPU::ThrottleStatus;
+pub use crate::bindings::{
+    MAX_CLKS, MAX_GFX_CLKS, NUM_HBM_INSTANCES, NUM_JPEG_ENG, NUM_VCN, NUM_XGMI_LINKS,
+    gpu_metrics_v1_0, gpu_metrics_v1_1, gpu_metrics_v1_2, gpu_metrics_v1_3, gpu_metrics_v1_4,
+    gpu_metrics_v1_5, gpu_metrics_v2_0, gpu_metrics_v2_1, gpu_metrics_v2_2, gpu_metrics_v2_3,
+    gpu_metrics_v2_4, gpu_metrics_v3_0, metrics_table_header,
+};
 use std::fs::File;
 use std::io::{self, Read};
 use std::path::PathBuf;
-pub use crate::bindings::{
-    metrics_table_header,
-    gpu_metrics_v1_0,
-    gpu_metrics_v1_1,
-    gpu_metrics_v1_2,
-    gpu_metrics_v1_3,
-    gpu_metrics_v1_4,
-    gpu_metrics_v1_5,
-    gpu_metrics_v2_0,
-    gpu_metrics_v2_1,
-    gpu_metrics_v2_2,
-    gpu_metrics_v2_3,
-    gpu_metrics_v2_4,
-    gpu_metrics_v3_0,
-    NUM_HBM_INSTANCES,
-    NUM_VCN,
-    NUM_JPEG_ENG,
-    NUM_XGMI_LINKS,
-    MAX_CLKS,
-    MAX_GFX_CLKS,
-};
-use crate::AMDGPU::ThrottleStatus;
 
 impl metrics_table_header {
     pub(crate) fn from_bytes(buf: &[u8]) -> Self {
-        let [structer_size_0, structer_size_1, format_revision, content_revision] = {
+        let [
+            structer_size_0,
+            structer_size_1,
+            format_revision,
+            content_revision,
+        ] = {
             if let Some(tmp) = buf.get(0..4).and_then(|v| v.try_into().ok()) {
                 tmp
             } else {
-                return Self { structure_size: 0, format_revision: 0, content_revision: 0 };
+                return Self {
+                    structure_size: 0,
+                    format_revision: 0,
+                    content_revision: 0,
+                };
             }
         };
 

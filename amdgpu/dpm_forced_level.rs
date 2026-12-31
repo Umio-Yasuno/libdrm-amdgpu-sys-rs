@@ -38,7 +38,7 @@ impl DpmForcedLevel {
                     "exit\n" => Self::ProfileExit,
                     _ => return Err(io::Error::other("Unknown Level")),
                 }
-            },
+            }
             "perf" => Self::PerfDeterminism,
             _ => return Err(io::Error::other("Unknown Level")),
         };

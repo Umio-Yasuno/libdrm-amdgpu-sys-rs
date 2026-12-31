@@ -1,15 +1,20 @@
-use libdrm_amdgpu_sys::*;
 use AMDGPU::GPU_INFO;
+use libdrm_amdgpu_sys::*;
 use std::fs::File;
 
 fn info(pci_bus: &PCI::BUS_INFO) {
     let libdrm_amdgpu = LibDrmAmdgpu::new().unwrap();
-    let Ok(device_path) = pci_bus.get_drm_render_path() else { return };
+    let Ok(device_path) = pci_bus.get_drm_render_path() else {
+        return;
+    };
     let f = File::open(device_path).unwrap();
     let (amdgpu_dev, _major, _minor) = libdrm_amdgpu.init_device_handle_with_fd(f).unwrap();
 
     let ext_info = amdgpu_dev.device_info().unwrap();
-    println!("Marketing Name: [{}]", ext_info.find_device_name_or_default());
+    println!(
+        "Marketing Name: [{}]",
+        ext_info.find_device_name_or_default()
+    );
 
     {
         let ctx = amdgpu_dev.create_context().unwrap();
@@ -19,8 +24,7 @@ fn info(pci_bus: &PCI::BUS_INFO) {
         println!("Set STANDARD PState");
 
         match ctx.set_stable_pstate(AMDGPU::StablePstateFlag::STANDARD) {
-            Ok(_) => {
-            },
+            Ok(_) => {}
             Err(err) => println!("    Error: {err}"),
         }
 

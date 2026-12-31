@@ -1,7 +1,7 @@
-use crate::{bindings, query_error, LibDrm};
 use crate::drmModeObjectProperties;
-use core::ptr::addr_of;
+use crate::{LibDrm, bindings, query_error};
 pub use bindings::{drmModeConnectorPtr, drmModeModeInfo};
+use core::ptr::addr_of;
 
 pub struct drmModeConnector {
     pub(crate) ptr: drmModeConnectorPtr,
@@ -17,7 +17,9 @@ impl LibDrm {
 
         let c_ptr = unsafe { func(fd, connector_id) };
 
-        if c_ptr.is_null() { return None; }
+        if c_ptr.is_null() {
+            return None;
+        }
 
         Some(drmModeConnector {
             ptr: c_ptr,
@@ -25,7 +27,11 @@ impl LibDrm {
         })
     }
 
-    pub fn get_drm_mode_connector_current(&self, fd: i32, connector_id: u32) -> Option<drmModeConnector> {
+    pub fn get_drm_mode_connector_current(
+        &self,
+        fd: i32,
+        connector_id: u32,
+    ) -> Option<drmModeConnector> {
         #[cfg(feature = "link_drm")]
         let func = bindings::drmModeGetConnectorCurrent;
         #[cfg(feature = "dynamic_loading")]
@@ -33,7 +39,9 @@ impl LibDrm {
 
         let c_ptr = unsafe { func(fd, connector_id) };
 
-        if c_ptr.is_null() { return None; }
+        if c_ptr.is_null() {
+            return None;
+        }
 
         Some(drmModeConnector {
             ptr: c_ptr,
@@ -76,30 +84,34 @@ impl drmModeConnector {
     pub fn get(fd: i32, connector_id: u32) -> Option<Self> {
         let c_ptr = unsafe { bindings::drmModeGetConnector(fd, connector_id) };
 
-        if c_ptr.is_null() { return None; }
+        if c_ptr.is_null() {
+            return None;
+        }
 
-        Some(Self{ ptr: c_ptr, lib: LibDrm::new().unwrap() })
+        Some(Self {
+            ptr: c_ptr,
+            lib: LibDrm::new().unwrap(),
+        })
     }
 
     #[cfg(feature = "link_drm")]
     pub fn get_current(fd: i32, connector_id: u32) -> Option<Self> {
         let c_ptr = unsafe { bindings::drmModeGetConnectorCurrent(fd, connector_id) };
 
-        if c_ptr.is_null() { return None; }
+        if c_ptr.is_null() {
+            return None;
+        }
 
-        Some(Self{ ptr: c_ptr, lib: LibDrm::new().unwrap() })
+        Some(Self {
+            ptr: c_ptr,
+            lib: LibDrm::new().unwrap(),
+        })
     }
 
     #[cfg(feature = "link_drm")]
-    pub fn set(
-        fd: i32,
-        connector_id: u32,
-        property_id: u32,
-        value: u64,
-    ) -> Result<(), i32> {
-        let r = unsafe {
-            bindings::drmModeConnectorSetProperty(fd, connector_id, property_id, value)
-        };
+    pub fn set(fd: i32, connector_id: u32, property_id: u32, value: u64) -> Result<(), i32> {
+        let r =
+            unsafe { bindings::drmModeConnectorSetProperty(fd, connector_id, property_id, value) };
 
         query_error!(r);
 
@@ -136,11 +148,7 @@ impl drmModeConnector {
 
     #[cfg(feature = "link_drm")]
     pub fn get_connector_props(&self, fd: i32) -> Option<drmModeObjectProperties> {
-        drmModeObjectProperties::get(
-            fd,
-            self.connector_id(),
-            bindings::DRM_MODE_OBJECT_CONNECTOR,
-        )
+        drmModeObjectProperties::get(fd, self.connector_id(), bindings::DRM_MODE_OBJECT_CONNECTOR)
     }
 
     pub fn get_modes(&self) -> Vec<drmModeModeInfo> {
@@ -162,32 +170,20 @@ impl Drop for drmModeConnector {
         #[cfg(feature = "dynamic_loading")]
         let func = self.lib.libdrm.drmModeFreeConnector;
 
-	    unsafe { func(self.ptr); }
+        unsafe {
+            func(self.ptr);
+        }
     }
 }
 
 use bindings::{
-    DRM_MODE_CONNECTOR_Unknown,
-    DRM_MODE_CONNECTOR_VGA,
-    DRM_MODE_CONNECTOR_DVII,
-    DRM_MODE_CONNECTOR_DVID,
-    DRM_MODE_CONNECTOR_DVIA,
-    DRM_MODE_CONNECTOR_Composite,
-    DRM_MODE_CONNECTOR_SVIDEO,
-    DRM_MODE_CONNECTOR_LVDS,
-    DRM_MODE_CONNECTOR_Component,
-    DRM_MODE_CONNECTOR_9PinDIN,
-    DRM_MODE_CONNECTOR_DisplayPort,
-    DRM_MODE_CONNECTOR_HDMIA,
-    DRM_MODE_CONNECTOR_HDMIB,
-    DRM_MODE_CONNECTOR_TV,
-    DRM_MODE_CONNECTOR_eDP,
-    DRM_MODE_CONNECTOR_VIRTUAL,
-    DRM_MODE_CONNECTOR_DSI,
-    DRM_MODE_CONNECTOR_DPI,
-    DRM_MODE_CONNECTOR_WRITEBACK,
-    DRM_MODE_CONNECTOR_SPI,
-    DRM_MODE_CONNECTOR_USB,
+    DRM_MODE_CONNECTOR_9PinDIN, DRM_MODE_CONNECTOR_Component, DRM_MODE_CONNECTOR_Composite,
+    DRM_MODE_CONNECTOR_DPI, DRM_MODE_CONNECTOR_DSI, DRM_MODE_CONNECTOR_DVIA,
+    DRM_MODE_CONNECTOR_DVID, DRM_MODE_CONNECTOR_DVII, DRM_MODE_CONNECTOR_DisplayPort,
+    DRM_MODE_CONNECTOR_HDMIA, DRM_MODE_CONNECTOR_HDMIB, DRM_MODE_CONNECTOR_LVDS,
+    DRM_MODE_CONNECTOR_SPI, DRM_MODE_CONNECTOR_SVIDEO, DRM_MODE_CONNECTOR_TV,
+    DRM_MODE_CONNECTOR_USB, DRM_MODE_CONNECTOR_Unknown, DRM_MODE_CONNECTOR_VGA,
+    DRM_MODE_CONNECTOR_VIRTUAL, DRM_MODE_CONNECTOR_WRITEBACK, DRM_MODE_CONNECTOR_eDP,
 };
 
 #[derive(Debug, Clone, Copy, Eq, PartialEq, PartialOrd)]
@@ -257,8 +253,7 @@ impl fmt::Display for drmModeConnectorType {
 }
 
 use bindings::{
-    drmModeConnection_DRM_MODE_CONNECTED,
-    drmModeConnection_DRM_MODE_DISCONNECTED,
+    drmModeConnection_DRM_MODE_CONNECTED, drmModeConnection_DRM_MODE_DISCONNECTED,
     drmModeConnection_DRM_MODE_UNKNOWNCONNECTION,
 };
 
@@ -272,11 +267,15 @@ pub enum drmModeConnection {
 
 impl fmt::Display for drmModeConnection {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        write!(f, "{}", match self {
-            Self::DRM_MODE_CONNECTED => "connected",
-            Self::DRM_MODE_DISCONNECTED => "disconnected",
-            Self::DRM_MODE_UNKNOWNCONNECTION => "unknown",
-        })
+        write!(
+            f,
+            "{}",
+            match self {
+                Self::DRM_MODE_CONNECTED => "connected",
+                Self::DRM_MODE_DISCONNECTED => "disconnected",
+                Self::DRM_MODE_UNKNOWNCONNECTION => "unknown",
+            }
+        )
     }
 }
 

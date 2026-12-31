@@ -1,4 +1,4 @@
-use crate::{bindings, LibDrm};
+use crate::{LibDrm, bindings};
 use core::ptr::addr_of;
 
 pub use bindings::drmModePropertyBlobPtr;
@@ -21,7 +21,10 @@ impl LibDrm {
         if blob_ptr.is_null() {
             None
         } else {
-            Some(drmModePropertyBlob { ptr: blob_ptr, lib: self.clone() })
+            Some(drmModePropertyBlob {
+                ptr: blob_ptr,
+                lib: self.clone(),
+            })
         }
     }
 }
@@ -29,15 +32,15 @@ impl LibDrm {
 impl drmModePropertyBlob {
     #[cfg(feature = "link_drm")]
     pub fn get(fd: i32, blob_id: u32) -> Option<Self> {
-        let blob_ptr = unsafe { bindings::drmModeGetPropertyBlob(
-            fd,
-            blob_id,
-        ) };
+        let blob_ptr = unsafe { bindings::drmModeGetPropertyBlob(fd, blob_id) };
 
         if blob_ptr.is_null() {
             None
         } else {
-            Some(Self { ptr: blob_ptr, lib: LibDrm::new().unwrap() })
+            Some(Self {
+                ptr: blob_ptr,
+                lib: LibDrm::new().unwrap(),
+            })
         }
     }
 
@@ -68,6 +71,8 @@ impl Drop for drmModePropertyBlob {
         #[cfg(feature = "dynamic_loading")]
         let func = self.lib.libdrm.drmModeFreePropertyBlob;
 
-	    unsafe { func(self.ptr); }
+        unsafe {
+            func(self.ptr);
+        }
     }
 }

@@ -1,7 +1,7 @@
+use super::parse_hwmon;
 use crate::AMDGPU::DeviceHandle;
 use std::fmt;
 use std::path::PathBuf;
-use super::parse_hwmon;
 
 impl DeviceHandle {
     pub fn get_hwmon_temp(&self, type_: HwmonTempType) -> Option<HwmonTemp> {
@@ -24,9 +24,9 @@ impl HwmonTemp {
     pub fn from_hwmon_path<P: Into<PathBuf>>(path: P, type_: HwmonTempType) -> Option<Self> {
         let path = path.into();
 
-        let [current, critical, critical_hyst, emergency] = type_.file_names().map(|name| {
-            parse_hwmon::<i64, _>(path.join(name)).map(|v| v.saturating_div(1_000))
-        });
+        let [current, critical, critical_hyst, emergency] = type_
+            .file_names()
+            .map(|name| parse_hwmon::<i64, _>(path.join(name)).map(|v| v.saturating_div(1_000)));
         let current = current?;
 
         Some(Self {
@@ -62,9 +62,24 @@ impl fmt::Display for HwmonTempType {
 impl HwmonTempType {
     const fn file_names(&self) -> [&str; 4] {
         match self {
-            Self::Edge => ["temp1_input", "temp1_crit", "temp1_crit_hyst", "temp1_emergency"],
-            Self::Junction => ["temp2_input", "temp2_crit", "temp2_crit_hyst", "temp2_emergency"],
-            Self::Memory => ["temp3_input", "temp3_crit", "temp3_crit_hyst", "temp3_emergency"],
+            Self::Edge => [
+                "temp1_input",
+                "temp1_crit",
+                "temp1_crit_hyst",
+                "temp1_emergency",
+            ],
+            Self::Junction => [
+                "temp2_input",
+                "temp2_crit",
+                "temp2_crit_hyst",
+                "temp2_emergency",
+            ],
+            Self::Memory => [
+                "temp3_input",
+                "temp3_crit",
+                "temp3_crit_hyst",
+                "temp3_emergency",
+            ],
         }
     }
 

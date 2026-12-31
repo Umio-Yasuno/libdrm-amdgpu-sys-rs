@@ -35,7 +35,9 @@ pub enum PowerProfile {
 
 impl DeviceHandle {
     pub fn get_all_supported_profiles(&self) -> Vec<PowerProfile> {
-        let Ok(sysfs_path) = self.get_sysfs_path() else { return Vec::new() };
+        let Ok(sysfs_path) = self.get_sysfs_path() else {
+            return Vec::new();
+        };
 
         PowerProfile::get_all_supported_profiles_from_sysfs(sysfs_path)
     }
@@ -50,9 +52,13 @@ impl DeviceHandle {
 impl PowerProfile {
     pub fn get_all_supported_profiles_from_sysfs<P: Into<PathBuf>>(sysfs: P) -> Vec<Self> {
         let sysfs = sysfs.into();
-        let Ok(s) = fs::read_to_string(sysfs.join(FILE_NAME)) else { return Vec::new() };
+        let Ok(s) = fs::read_to_string(sysfs.join(FILE_NAME)) else {
+            return Vec::new();
+        };
 
-        s.lines().filter_map(|line| PowerProfile::parse_line(line)).collect()
+        s.lines()
+            .filter_map(|line| PowerProfile::parse_line(line))
+            .collect()
     }
 
     pub fn get_current_profile_from_sysfs<P: Into<PathBuf>>(sysfs: P) -> Option<Self> {
@@ -78,7 +84,7 @@ impl PowerProfile {
         let line = s.trim_start();
         let i = line.find(' ')?;
         let profile = line.get(..i)?.parse::<u32>().ok()?;
-        
+
         PowerProfile::try_from(profile).ok()
     }
 }

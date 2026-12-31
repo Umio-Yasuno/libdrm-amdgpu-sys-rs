@@ -1,12 +1,14 @@
-use core::mem::{size_of, MaybeUninit};
-use core::ptr;
 use crate::bindings::atom_common_table_header;
 pub use crate::bindings::ppt::{
-    smu_v11_0_0_ppt::{smu_11_0_powerplay_table, PPTable_t as PPTable_smu_11_0_t},
-    smu_v11_0_7_ppt::{smu_11_0_7_powerplay_table, PPTable_t as PPTable_smu_11_0_7_t, PPTable_beige_goby_t},
-    smu_v13_0_0_ppt::{smu_13_0_0_powerplay_table, PPTable_t as PPTable_smu_13_0_0_t},
-    smu_v13_0_7_ppt::{smu_13_0_7_powerplay_table, PPTable_t as PPTable_smu_13_0_7_t},
+    smu_v11_0_0_ppt::{PPTable_t as PPTable_smu_11_0_t, smu_11_0_powerplay_table},
+    smu_v11_0_7_ppt::{
+        PPTable_beige_goby_t, PPTable_t as PPTable_smu_11_0_7_t, smu_11_0_7_powerplay_table,
+    },
+    smu_v13_0_0_ppt::{PPTable_t as PPTable_smu_13_0_0_t, smu_13_0_0_powerplay_table},
+    smu_v13_0_7_ppt::{PPTable_t as PPTable_smu_13_0_7_t, smu_13_0_7_powerplay_table},
 };
+use core::mem::{MaybeUninit, size_of};
+use core::ptr;
 
 #[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 pub enum PPTableDecodeError {
@@ -33,11 +35,7 @@ impl PPTable {
         unsafe {
             let mut h = MaybeUninit::<atom_common_table_header>::zeroed();
 
-            ptr::copy_nonoverlapping(
-                bin.as_ptr(),
-                h.as_mut_ptr() as *mut u8,
-                HEADER_SIZE,
-            );
+            ptr::copy_nonoverlapping(bin.as_ptr(), h.as_mut_ptr() as *mut u8, HEADER_SIZE);
 
             Some(h.assume_init())
         }
@@ -48,7 +46,9 @@ impl PPTable {
     }
 
     pub fn decode(bytes: &[u8]) -> Result<Self, PPTableDecodeError> {
-        let Some(header) = Self::get_header(bytes) else { return Err(PPTableDecodeError::SmallerThanHeader) };
+        let Some(header) = Self::get_header(bytes) else {
+            return Err(PPTableDecodeError::SmallerThanHeader);
+        };
 
         if !Self::check_length(&header, bytes.len()) {
             return Err(PPTableDecodeError::SmallerThanStructureSizeInHeader);
@@ -75,8 +75,13 @@ impl PPTable {
         Ok(ppt)
     }
 
-    pub fn decode_with_smu_version(bytes: &[u8], smu_ver: (u8, u8, u8)) -> Result<Self, PPTableDecodeError> {
-        let Some(header) = Self::get_header(bytes) else { return Err(PPTableDecodeError::SmallerThanHeader) };
+    pub fn decode_with_smu_version(
+        bytes: &[u8],
+        smu_ver: (u8, u8, u8),
+    ) -> Result<Self, PPTableDecodeError> {
+        let Some(header) = Self::get_header(bytes) else {
+            return Err(PPTableDecodeError::SmallerThanHeader);
+        };
 
         if !Self::check_length(&header, bytes.len()) {
             return Err(PPTableDecodeError::SmallerThanStructureSizeInHeader);
@@ -106,11 +111,7 @@ impl PPTable {
         unsafe {
             let mut t = MaybeUninit::<T>::zeroed();
 
-            ptr::copy_nonoverlapping(
-                bytes.as_ptr(),
-                t.as_mut_ptr() as *mut u8,
-                size_of::<T>(),
-            );
+            ptr::copy_nonoverlapping(bytes.as_ptr(), t.as_mut_ptr() as *mut u8, size_of::<T>());
 
             t.assume_init()
         }
@@ -118,8 +119,7 @@ impl PPTable {
 
     pub fn is_valid(&self) -> bool {
         match self {
-            Self::Unknown(_) |
-            Self::Invalid => false,
+            Self::Unknown(_) | Self::Invalid => false,
             _ => true,
         }
     }

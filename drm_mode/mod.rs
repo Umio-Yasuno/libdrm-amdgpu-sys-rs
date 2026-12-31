@@ -29,19 +29,16 @@ pub(crate) fn c_char_to_string(c: &[core::ffi::c_char]) -> String {
         String::from_utf8_lossy(c_name.get(..index).unwrap_or_default())
     } else {
         String::from_utf8_lossy(&c_name)
-    }.to_string()
+    }
+    .to_string()
 }
 
-use crate::bindings;
 use crate::LibDrm;
+use crate::bindings;
 
 pub use bindings::{
-    DRM_CLIENT_CAP_STEREO_3D,
-    DRM_CLIENT_CAP_UNIVERSAL_PLANES,
-    DRM_CLIENT_CAP_ATOMIC,
-    DRM_CLIENT_CAP_ASPECT_RATIO,
-    DRM_CLIENT_CAP_WRITEBACK_CONNECTORS,
-    DRM_CLIENT_CAP_CURSOR_PLANE_HOTSPOT,
+    DRM_CLIENT_CAP_ASPECT_RATIO, DRM_CLIENT_CAP_ATOMIC, DRM_CLIENT_CAP_CURSOR_PLANE_HOTSPOT,
+    DRM_CLIENT_CAP_STEREO_3D, DRM_CLIENT_CAP_UNIVERSAL_PLANES, DRM_CLIENT_CAP_WRITEBACK_CONNECTORS,
 };
 
 impl LibDrm {

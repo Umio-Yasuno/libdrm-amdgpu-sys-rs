@@ -1,7 +1,7 @@
-use crate::*;
 use crate::AMDGPU::*;
-use core::mem::{size_of, MaybeUninit};
+use crate::*;
 pub use bindings::{drm_amdgpu_info_video_caps, drm_amdgpu_info_video_codec_info};
+use core::mem::{MaybeUninit, size_of};
 
 #[derive(Debug, Clone, Copy)]
 pub struct VideoCapsInfo {
@@ -19,12 +19,11 @@ pub struct VideoCapsInfo {
 impl From<(&CAP_TYPE, &drm_amdgpu_info_video_caps)> for VideoCapsInfo {
     fn from(caps: (&CAP_TYPE, &drm_amdgpu_info_video_caps)) -> Self {
         let (cap_type, video_caps) = caps;
-        let [mpeg2, mpeg4, vc1, mpeg4_avc, hevc, jpeg, vp9, av1] = CODEC::LIST
-            .map(|codec| {
-                let info = video_caps.get_codec_info(codec);
+        let [mpeg2, mpeg4, vc1, mpeg4_avc, hevc, jpeg, vp9, av1] = CODEC::LIST.map(|codec| {
+            let info = video_caps.get_codec_info(codec);
 
-                (info.valid != 0).then_some(info)
-            });
+            (info.valid != 0).then_some(info)
+        });
 
         Self {
             cap_type: *cap_type,
@@ -48,10 +47,7 @@ impl DeviceHandle {
     }
 }
 
-use bindings::{
-    AMDGPU_INFO_VIDEO_CAPS_DECODE,
-    AMDGPU_INFO_VIDEO_CAPS_ENCODE,
-};
+use bindings::{AMDGPU_INFO_VIDEO_CAPS_DECODE, AMDGPU_INFO_VIDEO_CAPS_ENCODE};
 
 /// Used for [DeviceHandle::get_video_caps]
 #[derive(Debug, Clone, Copy)]
@@ -94,15 +90,11 @@ impl drm_amdgpu_info_video_caps {
 }
 
 use bindings::{
-    AMDGPU_INFO_VIDEO_CAPS_CODEC_IDX_MPEG2,
-    AMDGPU_INFO_VIDEO_CAPS_CODEC_IDX_MPEG4,
-    AMDGPU_INFO_VIDEO_CAPS_CODEC_IDX_VC1,
-    AMDGPU_INFO_VIDEO_CAPS_CODEC_IDX_MPEG4_AVC,
-    AMDGPU_INFO_VIDEO_CAPS_CODEC_IDX_HEVC,
-    AMDGPU_INFO_VIDEO_CAPS_CODEC_IDX_JPEG,
+    AMDGPU_INFO_VIDEO_CAPS_CODEC_IDX_AV1, AMDGPU_INFO_VIDEO_CAPS_CODEC_IDX_COUNT,
+    AMDGPU_INFO_VIDEO_CAPS_CODEC_IDX_HEVC, AMDGPU_INFO_VIDEO_CAPS_CODEC_IDX_JPEG,
+    AMDGPU_INFO_VIDEO_CAPS_CODEC_IDX_MPEG2, AMDGPU_INFO_VIDEO_CAPS_CODEC_IDX_MPEG4,
+    AMDGPU_INFO_VIDEO_CAPS_CODEC_IDX_MPEG4_AVC, AMDGPU_INFO_VIDEO_CAPS_CODEC_IDX_VC1,
     AMDGPU_INFO_VIDEO_CAPS_CODEC_IDX_VP9,
-    AMDGPU_INFO_VIDEO_CAPS_CODEC_IDX_AV1,
-    AMDGPU_INFO_VIDEO_CAPS_CODEC_IDX_COUNT,
 };
 
 /// Used for [drm_amdgpu_info_video_caps::get_codec_info]

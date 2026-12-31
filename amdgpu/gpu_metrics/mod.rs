@@ -3,28 +3,13 @@ pub use metrics_table::*;
 
 use crate::AMDGPU::{DeviceHandle, ThrottleStatus};
 pub use crate::bindings::{
-    NUM_HBM_INSTANCES,
-    NUM_VCN,
-    NUM_JPEG_ENG,
-    NUM_XGMI_LINKS,
-    MAX_CLKS,
-    MAX_GFX_CLKS,
-    metrics_table_header,
-    gpu_metrics_v1_0,
-    gpu_metrics_v1_1,
-    gpu_metrics_v1_2,
-    gpu_metrics_v1_3,
-    gpu_metrics_v1_4,
-    gpu_metrics_v1_5,
-    gpu_metrics_v2_0,
-    gpu_metrics_v2_1,
-    gpu_metrics_v2_2,
-    gpu_metrics_v2_3,
-    gpu_metrics_v2_4,
-    gpu_metrics_v3_0,
+    MAX_CLKS, MAX_GFX_CLKS, NUM_HBM_INSTANCES, NUM_JPEG_ENG, NUM_VCN, NUM_XGMI_LINKS,
+    gpu_metrics_v1_0, gpu_metrics_v1_1, gpu_metrics_v1_2, gpu_metrics_v1_3, gpu_metrics_v1_4,
+    gpu_metrics_v1_5, gpu_metrics_v2_0, gpu_metrics_v2_1, gpu_metrics_v2_2, gpu_metrics_v2_3,
+    gpu_metrics_v2_4, gpu_metrics_v3_0, metrics_table_header,
 };
 
-use core::mem::{size_of, MaybeUninit};
+use core::mem::{MaybeUninit, size_of};
 use core::ptr;
 
 use std::fs::File;
@@ -70,7 +55,7 @@ macro_rules! impl_metrics {
                 Self::Unknown => None,
             }
         }
-    }
+    };
 }
 
 impl MetricsInfo for GpuMetrics {
@@ -144,11 +129,20 @@ impl MetricsInfo for GpuMetrics {
     impl_metrics!(get_pcie_bandwidth_inst, Option<u64>);
     impl_metrics!(get_xgmi_link_width, Option<u16>);
     impl_metrics!(get_xgmi_link_speed, Option<u16>);
-    impl_metrics!(get_xgmi_read_data_acc, Option<[u64; NUM_XGMI_LINKS as usize]>);
-    impl_metrics!(get_xgmi_write_data_acc, Option<[u64; NUM_XGMI_LINKS as usize]>);
+    impl_metrics!(
+        get_xgmi_read_data_acc,
+        Option<[u64; NUM_XGMI_LINKS as usize]>
+    );
+    impl_metrics!(
+        get_xgmi_write_data_acc,
+        Option<[u64; NUM_XGMI_LINKS as usize]>
+    );
     impl_metrics!(get_gfx_activity_acc, Option<u32>);
     impl_metrics!(get_mem_activity_acc, Option<u32>);
-    impl_metrics!(get_temperature_hbm, Option<[u16; NUM_HBM_INSTANCES as usize]>);
+    impl_metrics!(
+        get_temperature_hbm,
+        Option<[u16; NUM_HBM_INSTANCES as usize]>
+    );
     impl_metrics!(get_voltage_soc, Option<u16>);
     impl_metrics!(get_voltage_gfx, Option<u16>);
     impl_metrics!(get_voltage_mem, Option<u16>);
@@ -164,10 +158,22 @@ impl MetricsInfo for GpuMetrics {
     impl_metrics!(get_average_gfx_current, Option<u16>);
     impl_metrics!(get_gfxclk_lock_status, Option<u32>);
     impl_metrics!(get_current_socket_power, Option<u16>);
-    impl_metrics!(get_all_instances_current_gfxclk, Option<[u16; MAX_GFX_CLKS as usize]>);
-    impl_metrics!(get_all_instances_current_socclk, Option<[u16; MAX_CLKS as usize]>);
-    impl_metrics!(get_all_instances_current_vclk0, Option<[u16; MAX_CLKS as usize]>);
-    impl_metrics!(get_all_instances_current_dclk0, Option<[u16; MAX_CLKS as usize]>);
+    impl_metrics!(
+        get_all_instances_current_gfxclk,
+        Option<[u16; MAX_GFX_CLKS as usize]>
+    );
+    impl_metrics!(
+        get_all_instances_current_socclk,
+        Option<[u16; MAX_CLKS as usize]>
+    );
+    impl_metrics!(
+        get_all_instances_current_vclk0,
+        Option<[u16; MAX_CLKS as usize]>
+    );
+    impl_metrics!(
+        get_all_instances_current_dclk0,
+        Option<[u16; MAX_CLKS as usize]>
+    );
     impl_metrics!(get_all_vcn_activity, Option<[u16; NUM_VCN as usize]>);
     impl_metrics!(get_all_jpeg_activity, Option<[u16; NUM_JPEG_ENG as usize]>);
     impl_metrics!(get_throttle_residency_prochot, Option<u32>);
@@ -196,15 +202,15 @@ impl DeviceHandle {
         let sysfs_path = self.get_sysfs_path_io()?;
         GpuMetrics::get_raw_from_sysfs_path(sysfs_path)
     }
-/*
-    pub fn get_gpu_metrics_with_buffer<P: Into<PathBuf>>(
-        &self,
-        buf: &mut Vec<u8>,
-        sysfs_path: P,
-    ) -> io::Result<GpuMetrics> {
-        GpuMetrics::read_file_with_buffer(buf, sysfs_path.into().join("gpu_metrics"))
-    }
-*/
+    /*
+        pub fn get_gpu_metrics_with_buffer<P: Into<PathBuf>>(
+            &self,
+            buf: &mut Vec<u8>,
+            sysfs_path: P,
+        ) -> io::Result<GpuMetrics> {
+            GpuMetrics::read_file_with_buffer(buf, sysfs_path.into().join("gpu_metrics"))
+        }
+    */
 }
 
 const GPU_METRICS_CAPACITY: usize = std::mem::size_of::<gpu_metrics_v1_5>(); // 360 Bytes
@@ -231,11 +237,7 @@ impl GpuMetrics {
             let metrics_ptr = metrics.as_mut_ptr();
             let size = std::cmp::min(bytes.len(), size_of::<T>());
 
-            ptr::copy_nonoverlapping(
-                bytes.as_ptr(),
-                metrics_ptr as *mut u8,
-                size,
-            );
+            ptr::copy_nonoverlapping(bytes.as_ptr(), metrics_ptr as *mut u8, size);
 
             metrics.assume_init()
         }

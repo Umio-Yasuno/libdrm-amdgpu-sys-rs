@@ -30,7 +30,11 @@ fn main() {
                     mode.vdisplay,
                     mode.hdisplay,
                     mode.refresh_rate(),
-                    if mode.type_is_preferred() { " preferred" } else { "" },
+                    if mode.type_is_preferred() {
+                        " preferred"
+                    } else {
+                        ""
+                    },
                     if mode.type_is_driver() { " driver" } else { "" },
                 );
             }
@@ -58,20 +62,22 @@ fn main() {
                             print!("{:?}={}, ", enum_.name(), enum_.value);
                         }
                         println!("] ");
-                    },
+                    }
                     drmModePropType::BLOB => {
                         if let Some(b) = libdrm.get_drm_mode_property_blob(fd, value as u32) {
                             print!("        blob:");
 
                             for (i, byte) in b.data().iter().enumerate() {
-                                if (i % 16) == 0 { print!("\n            "); }
+                                if (i % 16) == 0 {
+                                    print!("\n            ");
+                                }
                                 print!("{byte:02x}");
                             }
 
                             println!();
                         }
-                    },
-                    _ => {},
+                    }
+                    _ => {}
                 }
             }
         }

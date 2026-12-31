@@ -1,11 +1,17 @@
 use crate::AMDGPU::DEVICE_HANDLE;
 use crate::*;
 #[cfg(feature = "dynamic_loading")]
-use std::sync::Arc;
-#[cfg(feature = "dynamic_loading")]
 use bindings::{DynLibDrm, DynLibDrmAmdgpu};
+#[cfg(feature = "dynamic_loading")]
+use std::sync::Arc;
 
 use crate::bindings::drmDevicePtr;
+use bindings::{
+    AMDGPU_INFO_DEV_INFO, AMDGPU_INFO_GDS_CONFIG, AMDGPU_INFO_GTT_USAGE, AMDGPU_INFO_MEMORY,
+    AMDGPU_INFO_NUM_BYTES_MOVED, AMDGPU_INFO_NUM_EVICTIONS, AMDGPU_INFO_NUM_VRAM_CPU_PAGE_FAULTS,
+    AMDGPU_INFO_VCE_CLOCK_TABLE, AMDGPU_INFO_VIS_VRAM_USAGE, AMDGPU_INFO_VRAM_GTT,
+    AMDGPU_INFO_VRAM_LOST_COUNTER, AMDGPU_INFO_VRAM_USAGE,
+};
 pub use bindings::{
     amdgpu_device_handle,
     // amdgpu_device_initialize,
@@ -14,26 +20,12 @@ pub use bindings::{
     drm_amdgpu_heap_info,
     drm_amdgpu_info_device,
     drm_amdgpu_info_gds,
+    drm_amdgpu_info_vce_clock_table,
     drm_amdgpu_info_vram_gtt,
     drm_amdgpu_memory_info,
-    drm_amdgpu_info_vce_clock_table,
 };
-use bindings::{
-    AMDGPU_INFO_NUM_BYTES_MOVED,
-    AMDGPU_INFO_NUM_EVICTIONS,
-    AMDGPU_INFO_VRAM_LOST_COUNTER,
-    AMDGPU_INFO_DEV_INFO,
-    AMDGPU_INFO_GDS_CONFIG,
-    AMDGPU_INFO_VRAM_GTT,
-    AMDGPU_INFO_MEMORY,
-    AMDGPU_INFO_VRAM_USAGE,
-    AMDGPU_INFO_VIS_VRAM_USAGE,
-    AMDGPU_INFO_GTT_USAGE,
-    AMDGPU_INFO_VCE_CLOCK_TABLE,
-    AMDGPU_INFO_NUM_VRAM_CPU_PAGE_FAULTS,
-};
-use core::mem::{size_of, MaybeUninit};
-use std::os::fd::{AsFd, AsRawFd, RawFd, OwnedFd};
+use core::mem::{MaybeUninit, size_of};
+use std::os::fd::{AsFd, AsRawFd, OwnedFd, RawFd};
 use std::path::PathBuf;
 
 use std::ops::Deref;
@@ -75,7 +67,10 @@ unsafe impl Send for DeviceHandle {}
 unsafe impl Sync for DeviceHandle {}
 
 impl LibDrmAmdgpu {
-    #[deprecated(since = "0.8.16", note = "use the [LibDrmAmdgpu::init_device_handle_with_fd] instead")]
+    #[deprecated(
+        since = "0.8.16",
+        note = "use the [LibDrmAmdgpu::init_device_handle_with_fd] instead"
+    )]
     pub fn init_device_handle(&self, fd: i32) -> Result<(DeviceHandle, u32, u32), i32> {
         #[cfg(not(feature = "dynamic_loading"))]
         let init = bindings::amdgpu_device_initialize;
@@ -116,7 +111,10 @@ impl LibDrmAmdgpu {
     }
 
     /// This initialization function prevents code patterns where the [`std::fs::File`] is released before [`RawFd`].
-    pub fn init_device_handle_with_fd(&self, fd: impl AsFd) -> Result<(DeviceHandle, u32, u32), i32> {
+    pub fn init_device_handle_with_fd(
+        &self,
+        fd: impl AsFd,
+    ) -> Result<(DeviceHandle, u32, u32), i32> {
         #[cfg(not(feature = "dynamic_loading"))]
         let init = bindings::amdgpu_device_initialize;
         #[cfg(feature = "dynamic_loading")]
@@ -158,7 +156,10 @@ impl LibDrmAmdgpu {
         }
     }
 
-    pub fn init_amdgpu_device_handle(&self, fd: impl Into<OwnedFd>) -> Result<(AmdgpuDeviceHandle, u32, u32), i32> {
+    pub fn init_amdgpu_device_handle(
+        &self,
+        fd: impl Into<OwnedFd>,
+    ) -> Result<(AmdgpuDeviceHandle, u32, u32), i32> {
         #[cfg(not(feature = "dynamic_loading"))]
         let init = bindings::amdgpu_device_initialize;
         #[cfg(feature = "dynamic_loading")]
@@ -194,7 +195,14 @@ impl LibDrmAmdgpu {
             (device_handle, major, minor)
         };
 
-        Ok((AmdgpuDeviceHandle { device_handle, owned_fd }, major, minor))
+        Ok((
+            AmdgpuDeviceHandle {
+                device_handle,
+                owned_fd,
+            },
+            major,
+            minor,
+        ))
     }
 }
 
@@ -205,7 +213,10 @@ impl DeviceHandle {
     /// for GUI context.  
     /// ref: <https://gitlab.freedesktop.org/mesa/mesa/-/issues/2424>
     #[cfg(not(feature = "dynamic_loading"))]
-    #[deprecated(since = "0.8.16", note = "use the [DeviceHandle::init_with_fd] instead")]
+    #[deprecated(
+        since = "0.8.16",
+        note = "use the [DeviceHandle::init_with_fd] instead"
+    )]
     pub fn init(fd: i32) -> Result<(Self, u32, u32), i32> {
         unsafe {
             let mut amdgpu_dev: MaybeUninit<amdgpu_device_handle> = MaybeUninit::zeroed();
@@ -299,10 +310,10 @@ impl DeviceHandle {
 
             let r = func(
                 self.amdgpu_dev,
-                offset, // DWORD offset
-                1, // count
+                offset,      // DWORD offset
+                1,           // count
                 0xFFFF_FFFF, // instance mask, full mask
-                0, // flags
+                0,           // flags
                 out.as_mut_ptr(),
             );
 
@@ -475,67 +486,70 @@ impl DeviceHandle {
         })
     }
 
-    unsafe fn __drmGetDevice2(&self, fd: ::core::ffi::c_int, flags: u32) -> Result<drmDevicePtr, i32> { unsafe {
-        #[cfg(not(feature = "dynamic_loading"))]
-        let func = bindings::drmGetDevice2;
-        #[cfg(feature = "dynamic_loading")]
-        let func = self.libdrm.drmGetDevice2;
-
-        let mut drm_dev_info: MaybeUninit<drmDevicePtr> = MaybeUninit::uninit();
-
-        let r = func(fd, flags, drm_dev_info.as_mut_ptr());
-
-        let drm_dev_info = drm_dev_info.assume_init();
-
-        if drm_dev_info.is_null() {
-            return Err(r);
-        }
-
-        query_error!(r);
-
-        Ok(drm_dev_info)
-    }}
-
-    unsafe fn __drmFreeDevice(&self, device: *mut drmDevicePtr) { unsafe {
-        #[cfg(not(feature = "dynamic_loading"))]
-        let func = bindings::drmFreeDevice;
-        #[cfg(feature = "dynamic_loading")]
-        let func = self.libdrm.drmFreeDevice;
-
-        func(device)
-    }}
-
-    fn get_min_max_clock_from_dpm<P: Into<PathBuf>>(
+    unsafe fn __drmGetDevice2(
         &self,
-        sysfs_path: P,
-    ) -> Option<[u32; 2]> {
+        fd: ::core::ffi::c_int,
+        flags: u32,
+    ) -> Result<drmDevicePtr, i32> {
+        unsafe {
+            #[cfg(not(feature = "dynamic_loading"))]
+            let func = bindings::drmGetDevice2;
+            #[cfg(feature = "dynamic_loading")]
+            let func = self.libdrm.drmGetDevice2;
+
+            let mut drm_dev_info: MaybeUninit<drmDevicePtr> = MaybeUninit::uninit();
+
+            let r = func(fd, flags, drm_dev_info.as_mut_ptr());
+
+            let drm_dev_info = drm_dev_info.assume_init();
+
+            if drm_dev_info.is_null() {
+                return Err(r);
+            }
+
+            query_error!(r);
+
+            Ok(drm_dev_info)
+        }
+    }
+
+    unsafe fn __drmFreeDevice(&self, device: *mut drmDevicePtr) {
+        unsafe {
+            #[cfg(not(feature = "dynamic_loading"))]
+            let func = bindings::drmFreeDevice;
+            #[cfg(feature = "dynamic_loading")]
+            let func = self.libdrm.drmFreeDevice;
+
+            func(device)
+        }
+    }
+
+    fn get_min_max_clock_from_dpm<P: Into<PathBuf>>(&self, sysfs_path: P) -> Option<[u32; 2]> {
         let parse_line = |s: &str| -> Option<u32> {
-            s.split(' ').nth(1)?.trim_end_matches("Mhz").parse::<u32>().ok()
+            s.split(' ')
+                .nth(1)?
+                .trim_end_matches("Mhz")
+                .parse::<u32>()
+                .ok()
         };
 
         AMDGPU::get_min_max_from_dpm(sysfs_path.into(), parse_line)
     }
 
     /// Get the min/max gpu core clock (MHz) from sysfs (`pp_dpm_mclk`)
-    pub fn get_min_max_memory_clock_from_dpm<P: Into<PathBuf>>(
-        &self,
-        path: P
-    ) -> Option<[u32; 2]> {
+    pub fn get_min_max_memory_clock_from_dpm<P: Into<PathBuf>>(&self, path: P) -> Option<[u32; 2]> {
         self.get_min_max_clock_from_dpm(path.into().join("pp_dpm_mclk"))
     }
 
     /// Get the min/max gpu core clock (MHz) from sysfs (`pp_dpm_sclk`)
-    pub fn get_min_max_gpu_clock_from_dpm<P: Into<PathBuf>>(
-        &self,
-        path: P
-    ) -> Option<[u32; 2]> {
+    pub fn get_min_max_gpu_clock_from_dpm<P: Into<PathBuf>>(&self, path: P) -> Option<[u32; 2]> {
         self.get_min_max_clock_from_dpm(path.into().join("pp_dpm_sclk"))
     }
 
     /// Get the min/max gpu core clock (MHz) from sysfs (`pp_dpm_mclk`)
     pub fn get_min_max_memory_clock_from_sysfs<P: Into<PathBuf>>(
         &self,
-        path: P
+        path: P,
     ) -> Option<(u32, u32)> {
         let tmp = self.get_min_max_clock_from_dpm(path.into().join("pp_dpm_mclk"))?;
 
@@ -551,7 +565,7 @@ impl DeviceHandle {
     /// Get the min/max gpu core clock (MHz) from sysfs (`pp_dpm_sclk`)
     pub fn get_min_max_gpu_clock_from_sysfs<P: Into<PathBuf>>(
         &self,
-        path: P
+        path: P,
     ) -> Option<(u32, u32)> {
         let tmp = self.get_min_max_clock_from_dpm(path.into().join("pp_dpm_sclk"))?;
 
@@ -579,7 +593,7 @@ impl DeviceHandle {
         Ok(path)
     }
 
-    /// 
+    ///
     pub fn get_hwmon_path(&self) -> Option<PathBuf> {
         self.get_pci_bus_info().ok()?.get_hwmon_path()
     }
@@ -587,7 +601,9 @@ impl DeviceHandle {
     /// ref: drivers/gpu/drm/amd/pm/swsmu/smu13/aldebaran_ppt.c
     /// ref: <https://github.com/RadeonOpenCompute/rocm_smi_lib/blob/master/python_smi_tools/rocm_smi.py>
     pub fn check_if_secondary_die(&self) -> bool {
-        let Some(power_cap) = self.get_power_cap() else { return false };
+        let Some(power_cap) = self.get_power_cap() else {
+            return false;
+        };
 
         power_cap.check_if_secondary_die()
     }

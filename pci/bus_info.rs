@@ -64,7 +64,9 @@ impl BUS_INFO {
         std::fs::read_dir("/sys/kernel/debug/dri/")?
             .filter_map(|entry| Some(entry.ok()?.path()))
             .find(|path| {
-                let Ok(name) = std::fs::read_to_string(path.join("name")) else { return false };
+                let Ok(name) = std::fs::read_to_string(path.join("name")) else {
+                    return false;
+                };
 
                 name.starts_with(&s)
             })
@@ -96,11 +98,12 @@ impl BUS_INFO {
     }
 
     fn from_pathbuf(path: PathBuf) -> Option<Self> {
-        path
-            .canonicalize().ok()?
+        path.canonicalize()
+            .ok()?
             .file_name()?
             .to_str()?
-            .parse().ok()
+            .parse()
+            .ok()
     }
 
     /// Recent AMD GPUs have multiple endpoints, and the PCIe speed/width actually
@@ -142,7 +145,9 @@ impl BUS_INFO {
             let [Ok(vendor), Ok(class)] = [
                 std::fs::read_to_string(tmp.join("vendor")),
                 std::fs::read_to_string(tmp.join("class")),
-            ] else { break };
+            ] else {
+                break;
+            };
 
             if vendor == VENDOR_ATI && class == CLASS {
                 tmp.push("../");
@@ -191,12 +196,15 @@ impl BUS_INFO {
     }
 
     pub fn find_device_name_or_default_name(&self) -> String {
-        self.find_device_name().unwrap_or(AMDGPU::DEFAULT_DEVICE_NAME.to_string())
+        self.find_device_name()
+            .unwrap_or(AMDGPU::DEFAULT_DEVICE_NAME.to_string())
     }
 
     pub fn check_if_device_is_active(&self) -> bool {
         let path = self.get_sysfs_path().join("power/runtime_status");
-        let Ok(s) = std::fs::read_to_string(path) else { return false };
+        let Ok(s) = std::fs::read_to_string(path) else {
+            return false;
+        };
 
         s.starts_with("active")
     }
@@ -224,9 +232,8 @@ impl std::str::FromStr for BUS_INFO {
         let [domain, bus, dev, func] = [split.next(), split.next(), split.next(), split.next()]
             .map(|s| s.ok_or(ParseBusInfoError));
         let domain = u16::from_str_radix(domain?, 16).map_err(|_| ParseBusInfoError);
-        let [bus, dev, func] = [bus, dev, func].map(|v| {
-            u8::from_str_radix(v?, 16).map_err(|_| ParseBusInfoError)
-        });
+        let [bus, dev, func] =
+            [bus, dev, func].map(|v| u8::from_str_radix(v?, 16).map_err(|_| ParseBusInfoError));
 
         Ok(Self {
             domain: domain?,
@@ -240,7 +247,12 @@ impl std::str::FromStr for BUS_INFO {
 #[test]
 fn test_pci_bus_info_parse() {
     let s = "0000:0d:00.0".parse();
-    let bus = BUS_INFO { domain: 0x0, bus: 0xd, dev: 0x0, func: 0x0 };
+    let bus = BUS_INFO {
+        domain: 0x0,
+        bus: 0xd,
+        dev: 0x0,
+        func: 0x0,
+    };
 
     assert_eq!(s, Ok(bus));
 }
@@ -248,7 +260,8 @@ fn test_pci_bus_info_parse() {
 use std::fmt;
 impl fmt::Display for BUS_INFO {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        write!(f,
+        write!(
+            f,
             "{:04x}:{:02x}:{:02x}.{:01x}",
             self.domain, self.bus, self.dev, self.func
         )
@@ -258,7 +271,12 @@ impl fmt::Display for BUS_INFO {
 #[test]
 fn test_pci_bus_into_u32() {
     let u = 0x0000_1300u32;
-    let pci_bus = BUS_INFO { domain: 0x0, bus: 0x13, dev: 0x0, func: 0x0 };
+    let pci_bus = BUS_INFO {
+        domain: 0x0,
+        bus: 0x13,
+        dev: 0x0,
+        func: 0x0,
+    };
     let pci_bus = pci_bus.to_u32_lossy();
 
     assert_eq!(u, pci_bus);

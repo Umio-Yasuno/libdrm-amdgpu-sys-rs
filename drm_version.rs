@@ -36,7 +36,12 @@ impl DeviceHandle {
             if v.is_null() {
                 String::new()
             } else {
-                unsafe { CStr::from_ptr(v).to_str().map(|s| s.to_string()).unwrap_or_default() }
+                unsafe {
+                    CStr::from_ptr(v)
+                        .to_str()
+                        .map(|s| s.to_string())
+                        .unwrap_or_default()
+                }
             }
         });
 
@@ -71,7 +76,12 @@ pub fn get_drm_version_struct_with_fd(fd: impl AsFd) -> Result<drmVersion, i32> 
         if v.is_null() {
             String::new()
         } else {
-            unsafe { CStr::from_ptr(v).to_str().map(|s| s.to_string()).unwrap_or_default() }
+            unsafe {
+                CStr::from_ptr(v)
+                    .to_str()
+                    .map(|s| s.to_string())
+                    .unwrap_or_default()
+            }
         }
     });
 
@@ -88,15 +98,15 @@ pub fn get_drm_version_struct_with_fd(fd: impl AsFd) -> Result<drmVersion, i32> 
 }
 
 #[cfg(feature = "ioctl")]
-use nix::{ioctl_readwrite, errno::Errno};
+use nix::{errno::Errno, ioctl_readwrite};
 
 /// # Safety
 ///
 /// `fd` must be a file descriptor that has opened a valid AMDGPU device,
 #[cfg(feature = "ioctl")]
 pub unsafe fn ioctl_drm_version_struct(fd: impl AsFd) -> Result<drmVersion, Errno> {
-    use core::mem::MaybeUninit;
     use core::ffi::c_char;
+    use core::mem::MaybeUninit;
 
     const DRM_IOCTL_VERSION: u32 = 0x0;
 
@@ -139,9 +149,9 @@ pub unsafe fn ioctl_drm_version_struct(fd: impl AsFd) -> Result<drmVersion, Errn
     let r = unsafe { drm_get_version(raw_fd, drm_ver_ptr) };
     let drm_ver = unsafe { drm_ver.assume_init() };
 
-    name[name_len-1] = '\0' as c_char;
-    date[date_len-1] = '\0' as c_char;
-    desc[desc_len-1] = '\0' as c_char;
+    name[name_len - 1] = '\0' as c_char;
+    date[date_len - 1] = '\0' as c_char;
+    desc[desc_len - 1] = '\0' as c_char;
 
     let name = unsafe { CStr::from_ptr(name_ptr).to_string_lossy().to_string() };
     let date = unsafe { CStr::from_ptr(date_ptr).to_string_lossy().to_string() };

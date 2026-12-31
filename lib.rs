@@ -1,5 +1,4 @@
 #![doc = include_str!("./README.md")]
-
 #![allow(non_upper_case_globals)]
 #![allow(non_camel_case_types)]
 #![allow(non_snake_case)]
@@ -38,9 +37,9 @@ mod bindings {
 }
 
 #[cfg(feature = "dynamic_loading")]
-use std::sync::Arc;
-#[cfg(feature = "dynamic_loading")]
 use bindings::{DynLibDrm, DynLibDrmAmdgpu};
+#[cfg(feature = "dynamic_loading")]
+use std::sync::Arc;
 
 #[cfg(feature = "dynamic_loading")]
 const LIBDRM_NAME: &str = "libdrm.so.2";
@@ -103,13 +102,19 @@ impl LibDrmAmdgpu {
         let libdrm = unsafe { Arc::new(DynLibDrm::new(LIBDRM_NAME)?) };
         let libdrm_amdgpu = unsafe { Arc::new(DynLibDrmAmdgpu::new(LIBDRM_AMDGPU_NAME)?) };
 
-        Ok(Self { libdrm, libdrm_amdgpu })
+        Ok(Self {
+            libdrm,
+            libdrm_amdgpu,
+        })
     }
 
     pub fn new_with_libdrm(lib: LibDrm) -> Result<Self, ::libloading::Error> {
         let libdrm_amdgpu = unsafe { Arc::new(DynLibDrmAmdgpu::new(LIBDRM_AMDGPU_NAME)?) };
 
-        Ok(Self { libdrm: lib.libdrm.clone(), libdrm_amdgpu })
+        Ok(Self {
+            libdrm: lib.libdrm.clone(),
+            libdrm_amdgpu,
+        })
     }
 }
 

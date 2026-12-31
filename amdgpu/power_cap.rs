@@ -1,7 +1,7 @@
-use crate::AMDGPU::DeviceHandle;
-use std::str::FromStr;
-use std::path::PathBuf;
 use super::parse_hwmon;
+use crate::AMDGPU::DeviceHandle;
+use std::path::PathBuf;
+use std::str::FromStr;
 
 impl DeviceHandle {
     pub fn get_power_cap(&self) -> Option<PowerCap> {
@@ -16,8 +16,8 @@ pub struct PowerCap {
     pub type_: PowerCapType,
     pub current: u32, // W
     pub default: u32, // W
-    pub min: u32, // W
-    pub max: u32, // W
+    pub min: u32,     // W
+    pub max: u32,     // W
 }
 
 impl PowerCap {
@@ -59,12 +59,19 @@ pub enum PowerCapType {
 impl PowerCapType {
     const fn file_names(&self) -> [&str; 4] {
         match self {
-            Self::PPT =>
-                ["power1_cap", "power1_cap_default", "power1_cap_min", "power1_cap_max"],
+            Self::PPT => [
+                "power1_cap",
+                "power1_cap_default",
+                "power1_cap_min",
+                "power1_cap_max",
+            ],
             // for VanGogh APU
-            Self::FastPPT |
-            Self::SlowPPT =>
-                ["power2_cap", "power2_cap_default", "power2_cap_min", "power2_cap_max"],
+            Self::FastPPT | Self::SlowPPT => [
+                "power2_cap",
+                "power2_cap_default",
+                "power2_cap_min",
+                "power2_cap_max",
+            ],
         }
     }
 }

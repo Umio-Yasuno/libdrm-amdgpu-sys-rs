@@ -1,5 +1,5 @@
-use std::path::{Path, PathBuf};
 use std::collections::HashMap;
+use std::path::{Path, PathBuf};
 
 /* ref: drivers/gpu/drm/amd/amdgpu/amdgpu_discovery.c */
 #[derive(Debug, Clone)]
@@ -46,18 +46,20 @@ impl IpHwInstance {
         let s = std::fs::read_to_string(sysfs_path.as_ref().join("harvest")).ok()?;
         let len = s.len();
 
-        u8::from_str_radix(s.get(2..len-1)?, 16).ok() // "0x0\n"
+        u8::from_str_radix(s.get(2..len - 1)?, 16).ok() // "0x0\n"
     }
 
     pub fn parse_base_address_file<P: AsRef<Path>>(sysfs_path: P) -> Vec<u32> {
         let mut base_addr = Vec::with_capacity(8);
-        let Ok(s) = std::fs::read_to_string(sysfs_path.as_ref().join("base_addr")) else { return base_addr };
+        let Ok(s) = std::fs::read_to_string(sysfs_path.as_ref().join("base_addr")) else {
+            return base_addr;
+        };
         let lines = s.lines();
 
         for l in lines {
             /* "0x0000" */
             let Some(addr) = l.get(2..).and_then(|s| u32::from_str_radix(s, 16).ok()) else {
-                continue
+                continue;
             };
 
             base_addr.push(addr);
@@ -69,11 +71,13 @@ impl IpHwInstance {
     pub fn parse_file<T: std::str::FromStr>(path: PathBuf) -> Option<T> {
         let s = std::fs::read_to_string(path).ok()?;
 
-        if s.is_empty() { return None }
+        if s.is_empty() {
+            return None;
+        }
 
         let len = s.len();
 
-        s.get(..len-1)?.parse::<T>().ok()
+        s.get(..len - 1)?.parse::<T>().ok()
     }
 
     pub fn version(&self) -> (u8, u8, u8) {
@@ -89,21 +93,29 @@ pub struct IpHwId {
 
 impl IpHwId {
     /// die_id_path: `ip_discovery/die/#die/`
-    pub fn get_from_die_id_sysfs<P: AsRef<Path>>(hw_id: HwId, die_id_path: P) -> Result<Self, std::io::Error> {
+    pub fn get_from_die_id_sysfs<P: AsRef<Path>>(
+        hw_id: HwId,
+        die_id_path: P,
+    ) -> Result<Self, std::io::Error> {
         Self::get_from_ip_hw_sysfs(hw_id, die_id_path.as_ref().join(hw_id.to_string()))
     }
 
     /// ip_hw_path: `ip_discovery/die/#die/#hw_id/`
-    pub fn get_from_ip_hw_sysfs<P: AsRef<Path>>(hw_id: HwId, ip_hw_path: P) -> Result<Self, std::io::Error> {
+    pub fn get_from_ip_hw_sysfs<P: AsRef<Path>>(
+        hw_id: HwId,
+        ip_hw_path: P,
+    ) -> Result<Self, std::io::Error> {
         let path = ip_hw_path.as_ref();
         let inst_count = std::fs::read_dir(path)?.count(); // use count for the order
 
         Ok(IpHwId {
             hw_id,
-            instances: (0..inst_count).filter_map(|i| {
-                let path = path.join(i.to_string());
-                IpHwInstance::get_from_instance_sysfs(path)
-            }).collect(),
+            instances: (0..inst_count)
+                .filter_map(|i| {
+                    let path = path.join(i.to_string());
+                    IpHwInstance::get_from_instance_sysfs(path)
+                })
+                .collect(),
         })
     }
 }
@@ -117,12 +129,14 @@ pub struct IpDieEntry {
 impl IpDieEntry {
     pub fn get_all_entries_from_sysfs<P: Into<PathBuf>>(sysfs_path: P) -> Vec<Self> {
         let path = sysfs_path.into().join("ip_discovery/die/");
-        let Ok(dies) = std::fs::read_dir(&path) else { return Vec::new() };
+        let Ok(dies) = std::fs::read_dir(&path) else {
+            return Vec::new();
+        };
         let die_count = dies.count(); // use count for the order
 
-        (0..die_count).filter_map(|die_id| {
-            Self::get_from_sysfs_with_die_id(die_id, &path)
-        }).collect()
+        (0..die_count)
+            .filter_map(|die_id| Self::get_from_sysfs_with_die_id(die_id, &path))
+            .collect()
     }
 
     /// `ip_discovery/die/#die/`
@@ -132,25 +146,34 @@ impl IpDieEntry {
         Self::get_from_sysfs_with_die_id(die_id, path.join("../"))
     }
 
-    pub fn get_from_sysfs_with_die_id<P: AsRef<Path>>(die_id: usize, sysfs_path: P) -> Option<Self> {
+    pub fn get_from_sysfs_with_die_id<P: AsRef<Path>>(
+        die_id: usize,
+        sysfs_path: P,
+    ) -> Option<Self> {
         let die_path = sysfs_path.as_ref().join(die_id.to_string());
         let die = std::fs::read_dir(&die_path).ok()?;
-        let mut ip_hw: Vec<isize> = die.filter_map(|ip_hw| {
-            ip_hw.ok()?.file_name().to_str()?.parse().ok()
-        }).collect();
+        let mut ip_hw: Vec<isize> = die
+            .filter_map(|ip_hw| ip_hw.ok()?.file_name().to_str()?.parse().ok())
+            .collect();
 
         ip_hw.sort();
 
-        let ip_hw_ids = ip_hw.iter().filter_map(|hw_id| {
-            let ip_hw_path = die_path.join(hw_id.to_string());
-            IpHwId::get_from_ip_hw_sysfs(HwId::from(*hw_id), &ip_hw_path).ok()
-        }).collect();
+        let ip_hw_ids = ip_hw
+            .iter()
+            .filter_map(|hw_id| {
+                let ip_hw_path = die_path.join(hw_id.to_string());
+                IpHwId::get_from_ip_hw_sysfs(HwId::from(*hw_id), &ip_hw_path).ok()
+            })
+            .collect();
 
-        Some(Self{ die_id, ip_hw_ids })
+        Some(Self { die_id, ip_hw_ids })
     }
 
     pub fn vec_ip_hw_id_to_hashmap(&self) -> HashMap<HwId, IpHwId> {
-        self.ip_hw_ids.iter().map(|ip_hw_id| (ip_hw_id.hw_id, ip_hw_id.clone())).collect()
+        self.ip_hw_ids
+            .iter()
+            .map(|ip_hw_id| (ip_hw_id.hw_id, ip_hw_id.clone()))
+            .collect()
     }
 }
 

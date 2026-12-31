@@ -70,16 +70,17 @@ mod ioctl;
 pub use ioctl::*;
 
 pub(crate) fn parse_hwmon<T: std::str::FromStr, P: Into<std::path::PathBuf>>(path: P) -> Option<T> {
-    std::fs::read_to_string(path.into()).ok()
+    std::fs::read_to_string(path.into())
+        .ok()
         .and_then(|file| file.trim_end().parse::<T>().ok())
 }
 
+mod fw_version;
+mod hw_ip;
+mod sensor_info;
 mod vbios;
 mod vbios_parser;
 mod video_caps;
-mod hw_ip;
-mod fw_version;
-mod sensor_info;
 
 pub mod pp_table;
 pub use pp_table::PPTable;
@@ -145,14 +146,20 @@ pub mod SENSOR_INFO {
 }
 
 pub fn get_all_amdgpu_pci_bus() -> Vec<PCI::BUS_INFO> {
-    let Ok(amdgpu_devices) = std::fs::read_dir("/sys/bus/pci/drivers/amdgpu") else { return Vec::new() };
+    let Ok(amdgpu_devices) = std::fs::read_dir("/sys/bus/pci/drivers/amdgpu") else {
+        return Vec::new();
+    };
 
-    amdgpu_devices.flat_map(|v| {
-        let name = v.ok()?.file_name();
+    amdgpu_devices
+        .flat_map(|v| {
+            let name = v.ok()?.file_name();
 
-        /* 0000:00:00.0 */
-        if name.len() != 12 { return None; }
+            /* 0000:00:00.0 */
+            if name.len() != 12 {
+                return None;
+            }
 
-        name.into_string().ok()?.parse::<PCI::BUS_INFO>().ok()
-    }).collect()
+            name.into_string().ok()?.parse::<PCI::BUS_INFO>().ok()
+        })
+        .collect()
 }
